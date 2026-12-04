@@ -6,7 +6,7 @@ Deliver one vertical MVP: reconcile the older feature branch with remote `main` 
 
 ## Phases
 
-- [ ] **Phase 1: Live standalone project links** - Visitors can open the three reachable projects from the existing directory, on keyboard and mobile, without a dead mixtape link.
+- [x] **Phase 1: Live standalone project links** - Visitors can open the three reachable projects from the existing directory, on keyboard and mobile, without a dead mixtape link. *(completed 2026-12-05)*
 
 ## Phase Details
 
@@ -22,7 +22,8 @@ Deliver one vertical MVP: reconcile the older feature branch with remote `main` 
   3. A visitor can open PASAR.DATA from that section and arrive at its reachable live site.
   4. A visitor can identify and activate each of those links with a keyboard and on a mobile browser, including awareness that each opens a new tab.
   5. A visitor does not see `https://aimirah.mixtape/` offered as a live project destination.
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
+**Completed**: 2026-12-05
 - [x] 01-01-PLAN.md
 **UI hint**: yes
 
@@ -30,4 +31,4 @@ Deliver one vertical MVP: reconcile the older feature branch with remote `main` 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Live standalone project links | 1/1 | In Progress | - |
+| 1. Live standalone project links | 1/1 | Complete | 2026-12-05 |

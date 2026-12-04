@@ -97,3 +97,18 @@ The rendered regression test checks the visible indices inside each link. A loca
 No changed-source defect or failing automated check was found. Local Chromium did reveal 28px of page-wide overflow at 320px, outside the project directory. These remaining checks are release gates. LINK-06 remains v2 scope.
 
 _Initial independent report: gsd-verifier. Parent added the post-review index test and local Chromium findings; no deployment._
+
+## Acknowledged Gaps
+
+Recorded 2026-12-05 when closing Phase 1. The `human_needed` status above is the original verifier report and is retained for audit. The four human checks it lists were completed in `01-UAT.md`:
+
+| Original human check | Resolution |
+|---|---|
+| Production aimirah.me shows the three ordered links | UAT Test 5 passed 2026-11-29. Re-confirmed 2026-12-05: `https://www.aimirah.me/` returns HTTP 200 and renders PASAR.DATA, MI4Inc. Motion Study, and kdmirah Studio with no mixtape row. |
+| Mobile touch navigation | UAT Test 2 passed 2026-11-29 (user). |
+| Keyboard navigation | UAT Test 3 passed 2026-11-29 (user). |
+| Screen-reader names | UAT Test 4 passed 2026-11-29 (user). |
+
+Independent re-check on 2026-12-05: all three destinations return HTTP 200 after redirects (`https://www.mi4inc.com/`, `https://kdmirah-studio.vercel.app/`, `https://pasarapi-mini-bounty-announcement.vercel.app/`).
+
+Accepted remaining risk: the verifier observed 28px of page-wide horizontal overflow at a 320px viewport, outside the project directory. It is not a Phase 1 requirement and is carried as a separate UI concern.
