@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": null,
+  "milestone": "v1.0",
   "phases": [
     {
       "number": "1",
@@ -10,9 +10,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-complete-milestone",
-    "label": "Complete milestone",
-    "reason": "Phase 1 of 1 · 100% · all phases complete"
+    "command": "/gsd-new-milestone",
+    "label": "Start next milestone",
+    "reason": "v1.0 complete · 100% · archived"
   },
-  "updated_at": "2026-12-05T03:16:19+08:00"
+  "updated_at": "2026-12-05T03:45:00+08:00"
 }

@@ -1,13 +1,14 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 01
-current_phase_name: Live standalone project links
+milestone: v1.0
+milestone_name: Standalone Project Links
 status: milestone_complete
-stopped_at: Phase 01 complete — all phases finished
-last_updated: "2026-12-05T03:16:19+08:00"
+current_phase: null
+stopped_at: v1.0 milestone complete — archived; ready to plan the next milestone
+last_updated: "2026-12-05T03:45:00+08:00"
 last_activity: 2026-12-05
-last_activity_desc: Phase 01 UAT, security, and production checks passed; phase marked complete
-state_head: 9a62bf353e1569b1e7aa2c551118063c7862f026
+last_activity_desc: v1.0 milestone completed and archived
+state_head: a43240b144965ab8ae159243ebea79c238d5b3b0
 progress:
   total_phases: 1
   completed_phases: 1
@@ -23,14 +24,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Visitors can open each live standalone project from the aimirah.me project directory.
-**Current focus:** Milestone complete — archive and prepare the next milestone
+**Current focus:** Planning the next milestone — no active phase
 
 ## Current Position
 
-Phase: 01 (Live standalone project links) — COMPLETE
-Plan: 1 of 1
-Status: Phase complete — ready to complete milestone
-Last activity: 2026-12-05 — Phase 01 UAT, security, and production checks passed
+Milestone: v1.0 Standalone Project Links — SHIPPED 2026-12-05
+Phases: 1/1 complete
+Status: Milestone complete and archived; next milestone not defined
 
 Progress: [██████████] 100%
 
@@ -55,11 +55,11 @@ Progress: [██████████] 100%
 
 ### Decisions
 
-See PROJECT.md Key Decisions. The milestone reused the existing `main` directory and link source, deferred the non-resolving mixtape URL, and shipped the three checked destinations. Domain research was explicitly skipped.
+See PROJECT.md Key Decisions. v1.0 reused the existing `main` directory and link source, deferred the non-resolving mixtape URL, and shipped the three checked destinations. Domain research was explicitly skipped.
 
 ### Pending Todos
 
-5 pending — see `.planning/todos/pending/` (stabilization work; not part of this milestone).
+5 pending — see `.planning/todos/pending/` (stabilization work; not part of v1.0).
 
 ### Blockers/Concerns
 
@@ -68,12 +68,20 @@ See PROJECT.md Key Decisions. The milestone reused the existing `main` directory
 
 ## Deferred Items
 
+Items acknowledged and deferred at milestone close on 2026-12-05:
+
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Link | Mixtape (`LINK-06`) until destination resolves | Deferred to v2 | 2026-11-03 | v1 |
+| Link | Mixtape (`LINK-06`) until destination resolves | Deferred to v2 | 2026-11-03 | v1.0 |
+| Todo | Add component and E2E test coverage | Pending | 2026-11-03 | v1.0 |
+| Todo | Add per-site OG image / social cards | Pending | 2026-11-03 | v1.0 |
+| Todo | Extract shared scroll/preloader/cursor primitives | Pending | 2026-11-03 | v1.0 |
+| Todo | Replace index keys and extract repeated inline styles | Pending | 2026-11-03 | v1.0 |
+| Todo | Split oversized JSON data bundles and load on demand | Pending | 2026-11-03 | v1.0 |
+| Verification | `01-VERIFICATION.md` frontmatter still `human_needed`; resolved by UAT 5/5 + production recheck | Acknowledged | 2026-12-05 | v1.0 |
 
 ## Session Continuity
 
-Last session: 2026-12-05T03:16:19+08:00
-Stopped at: Phase 01 complete — all phases finished; ready to complete milestone
+Last session: 2026-12-05T03:45:00+08:00
+Stopped at: v1.0 milestone complete — archived; ready to plan the next milestone
 Resume file: None
