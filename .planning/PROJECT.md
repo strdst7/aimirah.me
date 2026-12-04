@@ -15,12 +15,13 @@ Visitors can open each live standalone project from the aimirah.me project direc
 - ✓ The primary site displays four draggable before-and-after experiments — existing in `clone-reframed-online-website/src/`.
 - ✓ The primary site has an archive/index section — existing in `clone-reframed-online-website/src/components/IndexSection.tsx`.
 - ✓ The repository contains standalone application directories — existing in `clone-string-tune-website/`, `aimirah-mixtape/`, `kdmirah-studio/`, and `pasarapi-mini-bounty-announcement/`.
+- ✓ Visitors can open MI4Inc. Motion Study, kdmirah Studio, and PASAR.DATA from the primary site's standalone-project directory — Phase 1.
+- ✓ Each project link uses its checked live URL and works on keyboard and mobile — Phase 1.
+- ✓ The non-resolving `https://aimirah.mixtape/` is not presented as a live destination — Phase 1.
 
 ### Active
 
-- [ ] Show links to the currently reachable MI4Inc. motion study, kdmirah studio, and PASAR.DATA dashboard on the primary site's standalone-project directory.
-- [ ] Use each project's checked live URL and keep links accessible on keyboard and mobile.
-- [ ] Avoid presenting the non-resolving `https://aimirah.mixtape/` as a live destination.
+- None — all v1 requirements were delivered in Phase 1. See `REQUIREMENTS.md` for traceability.
 
 ### Out of Scope
 
@@ -47,13 +48,13 @@ Visitors can open each live standalone project from the aimirah.me project direc
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Link three reachable projects first | They have working public destinations | — Pending |
-| Defer mixtape link | Its listed domain does not resolve | — Pending |
-| Reuse the link directory on `main` | Avoid duplicate UI or link sources | — Pending |
+| Link three reachable projects first | They have working public destinations | Shipped — Phase 1 |
+| Defer mixtape link | Its listed domain does not resolve | Held — `LINK-06` remains v2 |
+| Reuse the link directory on `main` | Avoid duplicate UI or link sources | Reused `IndexSection.tsx` and `links.ts` |
 
 ## Evolution
 
 Review requirements, core value, context, and decisions after each phase and milestone. Move shipped and checked active requirements to Validated. Record changed scope under Out of Scope with a reason.
 
 ---
-*Last updated: 2026-11-03 after initialization*
+*Last updated: 2026-12-05 after Phase 1*
