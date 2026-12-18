@@ -34,7 +34,7 @@ export function SectionReferences() {
             </h2>
             <p className="mt-4 max-w-[58ch] text-[15px] leading-relaxed text-muted">
               Explore layouts alongside our videos and prompts. These references belong to Oversight Supply.
-              The artwork below is made for this index, not a preview of their products.
+              Each card shows the section&apos;s own preview image, linked back to its source.
             </p>
           </div>
           <a
@@ -83,10 +83,17 @@ export function SectionReferences() {
                   className="group block h-full w-full overflow-hidden rounded-[18px] border border-line-strong bg-card text-left transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-fg/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
                   aria-label={`Explore ${section.title} section reference`}
                 >
-                  <div className={`reference-art reference-art--${index % 6}`} aria-hidden="true">
-                    <span className="reference-art__number">{String(sectionReferences.indexOf(section) + 1).padStart(2, "0")}</span>
-                    <span className="reference-art__shape" />
-                    <span className="reference-art__word">kd.</span>
+                  <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-thumb">
+                    <img
+                      src={section.image}
+                      alt={`${section.title} section preview`}
+                      loading={index < 8 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.035]"
+                    />
+                    <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white backdrop-blur-sm">
+                      {String(sectionReferences.indexOf(section) + 1).padStart(2, "0")}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between gap-3 px-4 py-4">
                     <div className="min-w-0">
@@ -113,9 +120,16 @@ export function SectionReferences() {
               <span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">{selected.category} · reference</span>
               <button type="button" autoFocus onClick={() => setSelected(null)} aria-label="Close section details" className="grid size-9 place-items-center rounded-full border border-line text-fg hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">×</button>
             </div>
+            <div className="mt-5 overflow-hidden rounded-[14px] border border-line bg-thumb">
+              <img
+                src={selected.image}
+                alt={`${selected.title} section preview`}
+                className="block aspect-[16/10] w-full object-cover object-top"
+              />
+            </div>
             <h3 id="section-detail-title" className="mt-6 text-[clamp(2rem,6vw,3.5rem)] leading-none tracking-[-0.05em]">{selected.title}</h3>
             <p className="mt-5 text-sm leading-relaxed text-muted">
-              Part of a 70-section index for layout research. This kdmirah.studio entry contains original index artwork and a link to its source. It does not include a licensed template or downloadable source code.
+              Part of a 70-section index for layout research. This kdmirah.studio entry shows the section&apos;s preview image and links to its source. It does not include a licensed template or downloadable source code.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href={`https://supply.madebyoversight.com/sections/${encodeURIComponent(selected.slug)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-fg px-5 text-sm font-semibold text-bg hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">

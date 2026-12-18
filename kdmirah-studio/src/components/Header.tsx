@@ -9,26 +9,22 @@ type HeaderProps = {
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onSignIn: () => void;
-  onNotify: (message: string) => void;
 };
-
-const LANGUAGES = ["English", "Français", "Deutsch", "Español", "Português", "日本語", "한국어"];
 
 const NAV = [
   { label: "Videos", href: "#videos" },
   { label: "Skills", href: "#skills" },
+  { label: "System", href: "#system" },
   { label: "Sections", href: "#sections" },
   { label: "Learn", href: "#faq" },
 ];
 
-export function Header({ dark, onToggleTheme, onOpenSearch, onSignIn, onNotify }: HeaderProps) {
-  const [languageOpen, setLanguageOpen] = useState(false);
+export function Header({ dark, onToggleTheme, onOpenSearch, onSignIn }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setLanguageOpen(false);
         setMobileOpen(false);
       }
     }
@@ -82,51 +78,6 @@ export function Header({ dark, onToggleTheme, onOpenSearch, onSignIn, onNotify }
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 xl:ml-0">
             <button
               type="button"
-              onClick={() => onNotify("Skill request form opened")}
-              aria-label="Request a Skill"
-              title="Request a Skill"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink transition-colors hover:bg-[#e8432b] focus-visible:ring-2 focus-visible:ring-fg/30 focus-visible:outline-none"
-            >
-              <Icon name="message-plus" className="size-4" />
-            </button>
-
-            <div className="relative hidden md:block">
-              <button
-                type="button"
-                aria-label="Change language"
-                aria-expanded={languageOpen}
-                onClick={() => setLanguageOpen((open) => !open)}
-                className={iconButton}
-              >
-                <Icon name="globe" className="size-4" />
-              </button>
-              {languageOpen && (
-                <div className="absolute top-full right-0 z-50 w-44 pt-2">
-                  <div className="animate-fade-up rounded-2xl border border-line bg-card p-1.5 shadow-xl">
-                    {LANGUAGES.map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => {
-                          setLanguageOpen(false);
-                          onNotify(`Language set to ${lang} (demo)`);
-                        }}
-                        className={cn(
-                          "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition-colors hover:bg-soft",
-                          lang === "English" && "font-semibold"
-                        )}
-                      >
-                        {lang}
-                        {lang === "English" && <Icon name="check" className="size-3.5 text-muted" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
               aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
               title={dark ? "Light theme" : "Dark theme"}
               onClick={onToggleTheme}
@@ -154,15 +105,6 @@ export function Header({ dark, onToggleTheme, onOpenSearch, onSignIn, onNotify }
           </div>
         </nav>
       </header>
-
-      {languageOpen && (
-        <button
-          type="button"
-          aria-label="Close language menu"
-          onClick={() => setLanguageOpen(false)}
-          className="fixed inset-0 z-30 cursor-default bg-transparent"
-        />
-      )}
 
       {mobileOpen && (
         <div className="fixed inset-0 z-[80] md:hidden" role="dialog" aria-modal="true" aria-label="Site menu">

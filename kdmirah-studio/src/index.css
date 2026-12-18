@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -43,6 +44,13 @@
   --color-lime: #ff4f36;
   --color-ink: #121313;
   --color-cream: #f4f1e9;
+  --color-kd-ink: #050505;
+  --color-kd-coal: #0d0d0c;
+  --color-kd-bone: #ece9e2;
+  --color-kd-smoke: #8b877d;
+  --color-kd-signal: #ff4d00;
+  --color-kd-paper: #f4f1e9;
+  --color-kd-rule: rgba(236, 233, 226, 0.16);
 }
 
 @layer base {
@@ -108,48 +116,6 @@
 }
 .dark .paper-grain {
   background-image: radial-gradient(rgba(244, 241, 233, 0.06) 0.6px, transparent 0.6px);
-}
-
-.reference-art {
-  position: relative;
-  display: grid;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  place-items: center;
-  background: #e9e5da;
-  color: #1e2621;
-}
-.reference-art--1 { background: #d8e0d5; color: #1d3428; }
-.reference-art--2 { background: #e8dacf; color: #613e33; }
-.reference-art--3 { background: #d8dbe4; color: #303e59; }
-.reference-art--4 { background: #e6e0d4; color: #584f38; }
-.reference-art--5 { background: #dddcd4; color: #363c3a; }
-.reference-art__shape {
-  width: 45%;
-  aspect-ratio: 1;
-  border: 1px solid currentColor;
-  border-radius: 28% 68% 43% 57%;
-  opacity: 0.38;
-  transform: rotate(-24deg);
-  transition: transform 350ms ease, border-radius 350ms ease;
-}
-.group:hover .reference-art__shape {
-  transform: rotate(18deg) scale(1.08);
-  border-radius: 58% 32% 70% 36%;
-}
-.reference-art__number {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  font-size: 0.7rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-}
-.reference-art__word {
-  position: absolute;
-  font-size: clamp(2.7rem, 8vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: -0.1em;
 }
 
 .hero-glow {
@@ -219,6 +185,66 @@
   .animate-fade-up,
   .animate-scale-in,
   .promo-progress {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   DESIGN SYSTEM SECTION — kdmirah.atelier kit
+   Ink ground, bone type, one signal orange. Scoped under
+   .kd-system so the rest of kdmirah.studio keeps its own look.
+   ============================================================ */
+.kd-system {
+  --kd-ink: #050505;
+  --kd-coal: #0d0d0c;
+  --kd-bone: #ece9e2;
+  --kd-smoke: #8b877d;
+  --kd-signal: #ff4d00;
+  --kd-paper: #f4f1e9;
+  --kd-rule: rgba(236, 233, 226, 0.16);
+  --kd-rule-strong: rgba(236, 233, 226, 0.32);
+  background-color: var(--kd-ink);
+  color: var(--kd-bone);
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+.kd-system ::selection {
+  background: var(--kd-signal);
+  color: var(--kd-ink);
+}
+.kd-display {
+  font-family: "Anton", "Arial Narrow", ui-sans-serif, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+.kd-mono {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+.kd-hair {
+  border-color: var(--kd-rule);
+}
+.kd-focus:focus-visible {
+  outline: 2px solid var(--kd-signal);
+  outline-offset: 2px;
+}
+.kd-grain {
+  background-image: radial-gradient(rgba(236, 233, 226, 0.07) 0.6px, transparent 0.6px);
+  background-size: 12px 12px;
+}
+.kd-marquee {
+  display: flex;
+  width: max-content;
+  animation: kd-marquee 24s linear infinite;
+}
+@keyframes kd-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-marquee {
     animation: none;
   }
 }
