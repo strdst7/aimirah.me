@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -43,6 +44,13 @@
   --color-lime: #ff4f36;
   --color-ink: #121313;
   --color-cream: #f4f1e9;
+  --color-kd-ink: #050505;
+  --color-kd-coal: #0d0d0c;
+  --color-kd-bone: #ece9e2;
+  --color-kd-smoke: #8b877d;
+  --color-kd-signal: #ff4d00;
+  --color-kd-paper: #f4f1e9;
+  --color-kd-rule: rgba(236, 233, 226, 0.16);
 }
 
 @layer base {
@@ -219,6 +227,66 @@
   .animate-fade-up,
   .animate-scale-in,
   .promo-progress {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   DESIGN SYSTEM SECTION — kdmirah.atelier kit
+   Ink ground, bone type, one signal orange. Scoped under
+   .kd-system so the rest of kdmirah.studio keeps its own look.
+   ============================================================ */
+.kd-system {
+  --kd-ink: #050505;
+  --kd-coal: #0d0d0c;
+  --kd-bone: #ece9e2;
+  --kd-smoke: #8b877d;
+  --kd-signal: #ff4d00;
+  --kd-paper: #f4f1e9;
+  --kd-rule: rgba(236, 233, 226, 0.16);
+  --kd-rule-strong: rgba(236, 233, 226, 0.32);
+  background-color: var(--kd-ink);
+  color: var(--kd-bone);
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+.kd-system ::selection {
+  background: var(--kd-signal);
+  color: var(--kd-ink);
+}
+.kd-display {
+  font-family: "Anton", "Arial Narrow", ui-sans-serif, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+.kd-mono {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+.kd-hair {
+  border-color: var(--kd-rule);
+}
+.kd-focus:focus-visible {
+  outline: 2px solid var(--kd-signal);
+  outline-offset: 2px;
+}
+.kd-grain {
+  background-image: radial-gradient(rgba(236, 233, 226, 0.07) 0.6px, transparent 0.6px);
+  background-size: 12px 12px;
+}
+.kd-marquee {
+  display: flex;
+  width: max-content;
+  animation: kd-marquee 24s linear infinite;
+}
+@keyframes kd-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-marquee {
     animation: none;
   }
 }

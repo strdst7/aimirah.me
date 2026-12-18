@@ -117,6 +117,7 @@ Each site keeps its own `src/`, `public/`, `vite.config.ts`, and `tsconfig.json`
 - **Portfolio project links:** Modify [`clone-reframed-online-website/src/lib/links.ts`](clone-reframed-online-website/src/lib/links.ts).
 - **Mixtape catalogue:** Read [`aimirah-mixtape/src/data/catalog.ts`](aimirah-mixtape/src/data/catalog.ts) and its `catalogSnapshot.json`.
 - **Studio videos:** Modify [`kdmirah-studio/src/data/videos.json`](kdmirah-studio/src/data/videos.json).
+- **Studio design system:** Modify [`kdmirah-studio/src/data/designSystem.ts`](kdmirah-studio/src/data/designSystem.ts) for the tokens, typefaces, specimens, and copyable prompts in the Design System section.
 - **PASAR.DATA:** Read [`pasarapi-mini-bounty-announcement/src/lib/api.ts`](pasarapi-mini-bounty-announcement/src/lib/api.ts) for requests to `api.data.gov.my`.
 - **Shared helpers:** Read [`shared/`](shared/) for Vite and TypeScript defaults, motion hooks, class names, storage guards, and the error boundary.
 
