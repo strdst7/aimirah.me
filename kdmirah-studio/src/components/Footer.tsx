@@ -4,6 +4,7 @@ import { GITHUB_STARS, SITE, TOTAL_VIDEOS } from "../lib/content";
 const LINKS = [
   { label: "Videos", href: "#videos" },
   { label: "Skills", href: "#skills" },
+  { label: "System", href: "#system" },
   { label: "Sections", href: "#sections" },
   { label: "Learn", href: "#faq" },
   { label: "Archive", href: SITE.archiveUrl, external: true },
@@ -49,7 +50,7 @@ export function ClosingCta() {
   );
 }
 
-export function Footer({ onNotify }: { onNotify: (message: string) => void }) {
+export function Footer() {
   return (
     <footer className="border-t border-line bg-panel/60">
       <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -99,14 +100,6 @@ export function Footer({ onNotify }: { onNotify: (message: string) => void }) {
               <Icon name="github" className="size-3.5" />
               {(GITHUB_STARS / 1000).toFixed(1)}K stars
             </a>
-            <button
-              type="button"
-              onClick={() => onNotify("Language menu (demo)")}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
-            >
-              <Icon name="globe" className="size-3.5" />
-              English
-            </button>
           </div>
         </div>
       </div>
