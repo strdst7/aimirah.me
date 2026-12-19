@@ -1,8 +1,12 @@
-// Reference metadata only. Do not import images, copy, or source code from Oversight Supply.
+// Reference metadata and preview paths only. Preview images in
+// public/sections/ are mirrored from the public Oversight Supply sections
+// index for identification; the designs remain (c) Oversight Supply. Do not
+// copy their templates or source code into this repository.
 export type SectionReference = {
   slug: string;
   title: string;
   category: string;
+  image: string;
 };
 
 const references: Array<[string, string]> = [
@@ -91,4 +95,5 @@ export const sectionReferences: SectionReference[] = references.map(([slug, titl
   slug,
   title,
   category: categoryFor(slug),
+  image: `/sections/${slug}.webp`,
 }));
