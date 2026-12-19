@@ -1,0 +1,68 @@
+name: Deploy aimirah.is-a.dev to GitHub Pages
+
+# Publishes the kdmirah-studio site to GitHub Pages so that
+# https://aimirah.is-a.dev (CNAME -> strdst7.github.io) can serve it.
+# The custom domain itself is configured once in
+# Settings > Pages > Custom domain (and "Enforce HTTPS").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kdmirah-studio/**"
+      - "shared/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build kdmirah-studio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # `npm ci` currently rejects the checked-in package-lock.json because it
+      # is missing a workspace dependency (@types/node@26.6.11, see CI's
+      # "Install" step), so install without rewriting the lockfile.
+      - name: Install
+        run: npm install --no-package-lock
+
+      - name: Build
+        run: npm run build --workspace kdmirah-studio -- --configLoader runner
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: kdmirah-studio/dist
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
