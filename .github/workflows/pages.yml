@@ -38,11 +38,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # `npm ci` currently rejects the checked-in package-lock.json because it
-      # is missing a workspace dependency (@types/node@26.6.11, see CI's
-      # "Install" step), so install without rewriting the lockfile.
       - name: Install
-        run: npm install --no-package-lock
+        run: npm ci
 
       - name: Build
         run: npm run build --workspace kdmirah-studio -- --configLoader runner
