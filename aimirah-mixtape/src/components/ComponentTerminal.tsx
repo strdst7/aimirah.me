@@ -37,7 +37,7 @@ function buildTerminalSteps(
     case 'skills':
       installSteps.push(
         { kind: 'out', text: `▶ Deck loading skill track: ${path}`, tone: 'orange' },
-        { kind: 'out', text: '📥 Pulling plain-file source from aimirah.mixtape registry...', tone: 'gray' },
+        { kind: 'out', text: '📥 Fetching from github.com/davila7/claude-code-templates...', tone: 'gray' },
         { kind: 'work', text: 'Verifying checksum & writing files', done: '✓ Wrote .claude/skills/' + shortSlug + '/SKILL.md', tone: 'green', ms: 650 },
         { kind: 'out', text: `✅ Skill "${shortSlug}" ready in project!`, tone: 'green' }
       );

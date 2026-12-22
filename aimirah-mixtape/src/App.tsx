@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  UPSTREAM,
   ASCII_BANNER,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
@@ -631,10 +632,10 @@ export function App() {
           </button>
 
           <a
-            href="https://github.com/aimirah/mixtape"
+            href={UPSTREAM.url}
             target="_blank"
             rel="noopener noreferrer"
-            title="GitHub Repository"
+            title="GitHub Repository (upstream catalogue)"
             className="w-full flex items-center gap-3 px-3 py-2 rounded text-[13px] font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -708,7 +709,7 @@ export function App() {
             {/* Right Header Controls */}
             <div className="flex items-center gap-2">
               <a
-                href="https://github.com/aimirah/mixtape"
+                href={UPSTREAM.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 py-1.5 rounded border border-[var(--color-border)] text-[12.5px] font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-1)] transition-all"
@@ -718,7 +719,7 @@ export function App() {
                 </svg>
                 <span className="hidden sm:inline">GitHub</span>
                 <span className="flex items-center gap-1 pl-2 border-l border-[var(--color-border)] text-[var(--color-text-tertiary)]">
-                  ★ 30.8k
+                  upstream
                 </span>
               </a>
 
@@ -908,7 +909,6 @@ export function App() {
                 onToggleInCollection={handleToggleInCollection}
                 onCreateCollection={handleCreateCollection}
                 onLoadCollectionToStack={handleLoadCollectionToStack}
-                onOpenSpecModal={(k) => setSpecModal(k)}
                 onNotify={notify}
               />
             </div>
@@ -1007,7 +1007,7 @@ export function App() {
                 { label: '/llms.txt', onClick: () => setSpecModal('llms') },
                 { label: '/openapi.json', onClick: () => setSpecModal('openapi') },
                 { label: 'CLI Docs', onClick: () => setSpecModal('docs') },
-                { label: 'GitHub', href: 'https://github.com/aimirah/mixtape' },
+                { label: 'GitHub (upstream)', href: UPSTREAM.url },
                 { label: 'Trending', onClick: () => navigate({ view: 'trending' }) },
               ].map((l) =>
                 l.href ? (

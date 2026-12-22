@@ -1,0 +1,50 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "aimirah.mixtape static catalog",
+    "version": "1.0.0",
+    "description": "Static JSON index of components from davila7/claude-code-templates (MIT). Metadata only; files live upstream."
+  },
+  "servers": [
+    {
+      "url": "https://aimirah-mixtape.vercel.app"
+    }
+  ],
+  "paths": {
+    "/catalog.json": {
+      "get": {
+        "summary": "All browsable components and plugins",
+        "description": "Metadata plus upstreamUrl and installCommand for each component.",
+        "responses": {
+          "200": {
+            "description": "Catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "summary": "Plain-text index for agents",
+        "responses": {
+          "200": {
+            "description": "Index",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

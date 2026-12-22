@@ -5,6 +5,7 @@ import {
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
   CLI_PACKAGE,
+  UPSTREAM,
   formatComponentTitle,
 } from '../data/catalog';
 import {
@@ -29,7 +30,6 @@ export const ComponentGrid: React.FC<{
   onToggleInCollection: (collectionId: string, item: SavedComponentRef) => void;
   onCreateCollection: (name: string, initialItem?: SavedComponentRef) => void;
   onLoadCollectionToStack: (col: MixtapeCollection) => void;
-  onOpenSpecModal: (kind: 'llms' | 'openapi' | 'docs') => void;
   onNotify: (msg: string) => void;
 }> = ({
   activeType,
@@ -41,7 +41,6 @@ export const ComponentGrid: React.FC<{
   onToggleInCollection,
   onCreateCollection,
   onLoadCollectionToStack,
-  onOpenSpecModal,
   onNotify,
 }) => {
   const [search, setSearch] = useState('');
@@ -683,38 +682,47 @@ export const ComponentGrid: React.FC<{
           What is aimirah.mixtape?
         </h2>
         <p className="mb-2.5">
-          <strong className="text-[var(--color-text-primary)]">aimirah.mixtape</strong> is an open-source catalog and mixtape builder of {CATALOG_TOTAL_LABEL}+ components for Claude Code: subagents, slash commands, skills, hooks, MCP server configurations, settings, loops, and mods. Every component is a plain text file you can audit before installing, with full source available on{' '}
+          <strong className="text-[var(--color-text-primary)]">aimirah.mixtape</strong> is a browsable index of {CATALOG_TOTAL_LABEL} components from the open-source{' '}
           <a
-            href="https://github.com/aimirah/mixtape"
+            href={UPSTREAM.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-[var(--color-accent)]"
           >
-            GitHub
-          </a>
-          .
+            claude-code-templates
+          </a>{' '}
+          catalogue by Daniel (San) Ávila (MIT): subagents, slash commands, skills, hooks, MCP server
+          configurations, settings, loops and mods. This site ships metadata only — every component links
+          to its real file in the upstream repository, and the file itself is never reproduced here.
+          Counts, downloads and security scans come from the upstream snapshot dated {UPSTREAM.snapshotDate}{' '}
+          (re-verified {UPSTREAM.verifiedAt}).
         </p>
         <p>
-          Install any single track into your repository with the CLI, for example{' '}
+          Install any single component with the upstream CLI, for example{' '}
           <code className="font-mono text-[12px] px-1.5 py-0.5 rounded bg-[var(--color-surface-2)] border border-[var(--color-border)] text-[var(--color-accent)]">
             {CLI_PACKAGE} --agent development-team/frontend-developer
           </code>
-          , or mix several flags into one command with the Stack Builder. AI agents can bootstrap directly from{' '}
-          <button
-            type="button"
-            onClick={() => onOpenSpecModal('llms')}
-            className="underline hover:text-[var(--color-accent)] font-mono cursor-pointer"
-          >
+          , or mix several flags into one command with the Stack Builder. Machine-readable index:{' '}
+          <a className="underline hover:text-[var(--color-accent)] font-mono" href="/llms.txt">
             /llms.txt
-          </button>{' '}
-          and the machine-readable catalog specification in{' '}
-          <button
-            type="button"
-            onClick={() => onOpenSpecModal('openapi')}
-            className="underline hover:text-[var(--color-accent)] font-mono cursor-pointer"
-          >
+          </a>
+          ,{' '}
+          <a className="underline hover:text-[var(--color-accent)] font-mono" href="/openapi.json">
             /openapi.json
-          </button>
+          </a>{' '}
+          and{' '}
+          <a className="underline hover:text-[var(--color-accent)] font-mono" href="/catalog.json">
+            /catalog.json
+          </a>
+          . Source of this site:{' '}
+          <a
+            href="https://github.com/strdst7/aimirah.me/tree/main/aimirah-mixtape"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-[var(--color-accent)]"
+          >
+            strdst7/aimirah.me
+          </a>
           .
         </p>
       </section>
