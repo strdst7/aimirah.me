@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  UPSTREAM,
   ASCII_BANNER,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
@@ -33,6 +34,7 @@ import {
 } from './components/DeckWidgets';
 import { HomeStats } from './components/HomeStats';
 import { ComponentGrid } from './components/ComponentGrid';
+import { ResearchView } from './components/ResearchView';
 import { ComponentDetailView } from './components/ComponentDetailView';
 import { StackBuilderSidebar } from './components/StackBuilderSidebar';
 import { SearchModal } from './components/SearchModal';
@@ -532,6 +534,30 @@ export function App() {
             );
           })}
 
+          {/* Research side */}
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'research' })}
+            title="Research Side A — real files from MixtapeTools"
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-[13px] font-mono transition-all cursor-pointer border ${
+              route.view === 'research'
+                ? 'bg-[var(--color-accent)]/14 text-[var(--color-accent)] border-[var(--color-accent)]/40 font-semibold'
+                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] border-transparent hover:border-[var(--color-border)]'
+            }`}
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M5 8h14M5 16h14M7 5l10 14M17 5L7 19" />
+            </svg>
+            {!sidebarCollapsed && (
+              <>
+                <span className="truncate">Research</span>
+                <span className="ml-auto text-[9px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 px-1.5 py-0.5 rounded">
+                  Side A
+                </span>
+              </>
+            )}
+          </button>
+
           {/* Plugins */}
           <button
             type="button"
@@ -631,10 +657,10 @@ export function App() {
           </button>
 
           <a
-            href="https://github.com/aimirah/mixtape"
+            href={UPSTREAM.url}
             target="_blank"
             rel="noopener noreferrer"
-            title="GitHub Repository"
+            title="GitHub Repository (upstream catalogue)"
             className="w-full flex items-center gap-3 px-3 py-2 rounded text-[13px] font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -708,7 +734,7 @@ export function App() {
             {/* Right Header Controls */}
             <div className="flex items-center gap-2">
               <a
-                href="https://github.com/aimirah/mixtape"
+                href={UPSTREAM.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 py-1.5 rounded border border-[var(--color-border)] text-[12.5px] font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-1)] transition-all"
@@ -718,7 +744,7 @@ export function App() {
                 </svg>
                 <span className="hidden sm:inline">GitHub</span>
                 <span className="flex items-center gap-1 pl-2 border-l border-[var(--color-border)] text-[var(--color-text-tertiary)]">
-                  ★ 30.8k
+                  upstream
                 </span>
               </a>
 
@@ -908,7 +934,6 @@ export function App() {
                 onToggleInCollection={handleToggleInCollection}
                 onCreateCollection={handleCreateCollection}
                 onLoadCollectionToStack={handleLoadCollectionToStack}
-                onOpenSpecModal={(k) => setSpecModal(k)}
                 onNotify={notify}
               />
             </div>
@@ -961,6 +986,8 @@ export function App() {
 
         {route.view === 'plugins' && <PluginsView onNotify={notify} />}
 
+        {route.view === 'research' && <ResearchView onNotify={notify} />}
+
         {route.view === 'trending' && (
           <TrendingView
             onSelectComponent={(item) =>
@@ -1007,7 +1034,7 @@ export function App() {
                 { label: '/llms.txt', onClick: () => setSpecModal('llms') },
                 { label: '/openapi.json', onClick: () => setSpecModal('openapi') },
                 { label: 'CLI Docs', onClick: () => setSpecModal('docs') },
-                { label: 'GitHub', href: 'https://github.com/aimirah/mixtape' },
+                { label: 'GitHub (upstream)', href: UPSTREAM.url },
                 { label: 'Trending', onClick: () => navigate({ view: 'trending' }) },
               ].map((l) =>
                 l.href ? (

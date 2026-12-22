@@ -204,7 +204,7 @@ export const SkillSpectorBadge: React.FC<{
             )}
 
             <div className="px-4 py-2 border-t border-[var(--color-border)] text-[10px] text-[var(--color-text-tertiary)] leading-relaxed">
-              Static analysis (no LLM) verified for aimirah.mixtape
+              Static analysis (no LLM) by NVIDIA SkillSpector, recorded in the upstream claude-code-templates snapshot
               {result.version ? ` · v${result.version}` : ''}
               {result.scannedAt ? ` · ${result.scannedAt.slice(0, 10)}` : ''}. Bands: 0–20 low, 21–50 medium, 51+ high.
             </div>

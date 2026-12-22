@@ -42,6 +42,8 @@ export interface CatalogItem {
   content?: string;
   sponsored?: boolean;
   skillspector?: SkillSpectorResult;
+  /** Canonical source of this component in the upstream davila7/claude-code-templates repo. */
+  upstreamUrl: string;
 }
 
 export interface CartItem {
@@ -82,6 +84,8 @@ export interface PluginMarketplace {
   tags: string[];
   installCmd: string;
   featured?: boolean;
+  license?: string;
+  verifiedAt?: string;
 }
 
 export interface TrendingRankItem {
@@ -93,6 +97,18 @@ export interface TrendingRankItem {
   downloadsWeek: number;
   downloadsMonth: number;
   downloadsTotal: number;
+}
+
+export interface UpstreamManifest {
+  upstream: string;
+  commit: string;
+  verifiedAt: string;
+  snapshotDate: string;
+  components: Record<string, Record<string, string>>;
+  plugins: Record<
+    string,
+    { repo: string; commit: string; path: string; license: string; author: string; stars: number; description: string }
+  >;
 }
 
 export interface CountryStat {
@@ -123,5 +139,6 @@ export type ActiveRoute =
   | { view: 'detail'; item: CatalogItem; fromType: ComponentTypePlural }
   | { view: 'my-mixtapes' }
   | { view: 'plugins' }
+  | { view: 'research' }
   | { view: 'trending' }
   | { view: 'jobs' };

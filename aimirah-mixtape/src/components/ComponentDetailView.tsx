@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  UPSTREAM,
   buildSingleInstallCmd,
   CATALOG_BY_TYPE,
   formatComponentTitle,
@@ -40,7 +41,6 @@ export const ComponentDetailView: React.FC<{
   onNotify,
 }) => {
   const [copiedCmd, setCopiedCmd] = useState(false);
-  const [copiedFile, setCopiedFile] = useState(false);
 
   const meta = TYPE_META[item.typePlural];
   const installCmd = buildSingleInstallCmd(item);
@@ -69,25 +69,18 @@ export const ComponentDetailView: React.FC<{
     setTimeout(() => setCopiedCmd(false), 1800);
   };
 
-  const handleCopyRaw = () => {
-    navigator.clipboard?.writeText(item.content ?? '');
-    setCopiedFile(true);
-    onNotify(`Copied ${fileName} contents!`);
-    setTimeout(() => setCopiedFile(false), 1800);
-  };
-
-  const handleDownloadFile = () => {
-    const blob = new Blob([item.content ?? ''], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName.split('/').pop() || 'component.md';
-    a.click();
-    URL.revokeObjectURL(url);
-    onNotify(`Downloaded ${fileName}`);
-  };
-
-  const rawLines = (item.content ?? '').split('\n');
+  const upstreamNote = [
+    `# ${item.name}`,
+    '',
+    `# This site is a browser for the open-source claude-code-templates catalogue`,
+    `# by Daniel (San) Ávila (MIT). It ships metadata only and does not host component files.`,
+    '',
+    `component   ${item.typePlural}/${stripExt(item.path)}`,
+    `source      ${item.upstreamUrl}`,
+    `verified    ${UPSTREAM.verifiedAt} against ${UPSTREAM.repo}@${UPSTREAM.verifiedCommit.slice(0, 7)}`,
+    `install     ${installCmd}`,
+  ];
+  const rawLines = upstreamNote;
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-6 animate-fade-in-up">
@@ -240,24 +233,18 @@ export const ComponentDetailView: React.FC<{
         <div className="px-5 py-3.5 border-b-2 border-[var(--color-border-strong)] brushed flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 font-mono text-xs">
             <span className="text-[var(--color-accent)] font-bold">FILE</span>
-            <span className="text-[var(--color-text-primary)] font-semibold">{fileName}</span>
-            <span className="text-[var(--color-text-tertiary)]">({rawLines.length} lines · plain readable source)</span>
+            <span className="text-[var(--color-text-primary)] font-semibold">{item.typePlural}/{stripExt(item.path)}</span>
+            <span className="text-[var(--color-text-tertiary)]">· metadata only — the file lives in the upstream repository</span>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyRaw}
-              className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-1)] hover:border-[var(--color-accent)] text-xs font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer"
+            <a
+              href={item.upstreamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-1)] hover:border-[var(--color-accent)] text-xs font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             >
-              {copiedFile ? '✓ Copied Raw' : 'Copy Raw'}
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadFile}
-              className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-1)] hover:border-[var(--color-accent)] text-xs font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer"
-            >
-              ↓ Download File
-            </button>
+              ↗ Open source on GitHub
+            </a>
           </div>
         </div>
 
