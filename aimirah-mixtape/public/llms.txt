@@ -44,6 +44,20 @@ component files. Use upstreamUrl to read the real file before installing.
 - security/hushout — https://github.com/Nivethan1/hushout (MIT)
 - sports/soccer-data — https://github.com/sports-data-hq/sportsdatahq-skills/tree/9884f9dc315ecf5675e4fd7ed4b315ba268e59fd/plugins/soccer-data (MIT)
 
+## Side A · Research Kit (9 real components, 19 files)
+Verbatim files from scunning1975/MixtapeTools@9163a2e
+by Scott Cunningham — Use freely — attribution appreciated (MixtapeTools README).
+- /referee2 (skill) — A fresh-session audit that files a report and never edits your code. [.claude/skills/referee2/SKILL.md]
+- /blindspot (skill) — Peripheral-vision audit: what the author can no longer see in their own output. [.claude/skills/blindspot/SKILL.md]
+- /bibcheck (skill) — Many-agent bibliography audit: one narrow agent per citation or per field. [.claude/skills/bibcheck/SKILL.md, .claude/skills/bibcheck/methodology.md]
+- /split-pdf (skill) — Split a paper into 4-page chunks and read them three at a time. [.claude/skills/split-pdf/SKILL.md, .claude/skills/split-pdf/methodology.md]
+- /tikz (skill) — Three visual-collision checks for figures that compile cleanly but look wrong. [.claude/skills/tikz/SKILL.md]
+- /newproject (skill) — Scaffold a research project: folders, CLAUDE.md, documented README. [.claude/skills/newproject/SKILL.md, .claude/commands/newproject.md]
+- /compiledeck (skill) — Beamer decks under the Rhetoric of Decks: measurable rules, not exhortations. [.claude/skills/compiledeck/SKILL.md, .claude/skills/compiledeck/domain_patterns.md, .claude/skills/compiledeck/palette_reference.md, .claude/skills/compiledeck/tikz_rules.md]
+- protect-raw-data (hook) — Three layers that keep data/raw unchangeable: hook, kernel lock, SHA-256 manifest. [hooks/protect-raw-data/protect-raw-data.sh, hooks/protect-raw-data/seal_raw.sh, hooks/protect-raw-data/raw_manifest.py, hooks/protect-raw-data/check_raw.sh, hooks/protect-raw-data/README.md]
+- CLAUDE.md (template) — The research-project CLAUDE.md template: roles, rules, what the agent may and may not touch. [claude/CLAUDE.md]
+Included in https://aimirah-mixtape.vercel.app/catalog.json under "researchSide" (paths and install commands; the file text is displayed on the site).
+
 ## Upstream project
 - Repository: https://github.com/davila7/claude-code-templates
 - CLI package: https://www.npmjs.com/package/claude-code-templates

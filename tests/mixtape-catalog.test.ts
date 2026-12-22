@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -132,5 +133,64 @@ describe('canonical URLs and machine-readable files use the live deployment addr
       Object.values(CATALOG_BY_TYPE).reduce((n, list) => n + list.length, 0)
     );
     expect(UPSTREAM.verifiedCommit).toBe(UPSTREAM_MANIFEST.commit);
+  });
+});
+
+
+describe('Research side ships real MixtapeTools files, not descriptions of them', () => {
+  const research = JSON.parse(readFileSync(join(root, 'src/data/researchSide.json'), 'utf8')) as {
+    meta: { repo: string; url: string; commit: string; author: string; license: string };
+    items: Array<{
+      id: string;
+      kind: string;
+      command: string;
+      installCmd: string;
+      sourcePath: string;
+      files: Array<{ path: string; bytes: number; url: string; content: string }>;
+    }>;
+  };
+  const script = readFileSync(join(root, 'scripts/build-research-side.mjs'), 'utf8');
+  const pinned = new Map<string, string>();
+  for (const m of script.matchAll(/'([^']+\.(?:md|sh|py))': '([0-9a-f]{40})'/g)) pinned.set(m[1], m[2]);
+
+  it('is pinned to the MixtapeTools commit and credits its author', () => {
+    expect(research.meta.repo).toBe('scunning1975/MixtapeTools');
+    expect(research.meta.commit).toBe('9163a2e791db841870571598a70aaf6accd816f1');
+    expect(research.meta.author).toBe('Scott Cunningham');
+    expect(research.items.length).toBe(9);
+  });
+
+  it('every shipped file is byte-identical to the pinned upstream blob', () => {
+    let files = 0;
+    for (const item of research.items) {
+      expect(item.files.length, item.id).toBeGreaterThan(0);
+      expect(item.files.some((f) => f.path === item.sourcePath)).toBe(true);
+      for (const f of item.files) {
+        files += 1;
+        const buf = Buffer.from(f.content, 'utf8');
+        expect(buf.length, `${item.id} ${f.path}`).toBe(f.bytes);
+        expect(f.bytes, f.path).toBeGreaterThan(200);
+        const sha = createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+        expect(sha, `${f.path} does not match the pinned blob hash`).toBe(pinned.get(f.path));
+        expect(f.url).toBe(`https://github.com/${research.meta.repo}/blob/${research.meta.commit}/${f.path}`);
+      }
+    }
+    expect(files).toBe(19);
+    expect(pinned.size).toBe(files);
+  });
+
+  it('install commands clone the real repository, not a package that does not exist', () => {
+    for (const item of research.items) {
+      expect(item.installCmd).toContain('git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git');
+      expect(item.installCmd.includes('aimirah')).toBe(false);
+    }
+  });
+
+  it('the static catalog exposes the research side metadata', () => {
+    const catalog = JSON.parse(readFileSync(join(publicDir, 'catalog.json'), 'utf8'));
+    expect(catalog.researchSide.repo).toBe(research.meta.repo);
+    expect(catalog.researchSide.commit).toBe(research.meta.commit);
+    expect(catalog.researchSide.items.length).toBe(research.items.length);
+    expect(readFileSync(join(publicDir, 'llms.txt'), 'utf8')).toContain('Side A · Research Kit');
   });
 });

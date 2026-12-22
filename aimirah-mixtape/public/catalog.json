@@ -4382,5 +4382,207 @@
       "description": "87 agent skills for nine sports (NHL, NBA, NFL, MLB, soccer, tennis, golf, UFC, cricket): game previews, player research, fantasy, line movement, ratings and models, on live sports data. Works in Claude Code, Codex, Gemini CLI and Cursor.",
       "installCommand": "npx claude-code-templates@latest --plugin sports/soccer-data"
     }
-  ]
+  ],
+  "researchSide": {
+    "repo": "scunning1975/MixtapeTools",
+    "commit": "9163a2e791db841870571598a70aaf6accd816f1",
+    "author": "Scott Cunningham",
+    "license": "Use freely — attribution appreciated (MixtapeTools README)",
+    "items": [
+      {
+        "id": "referee2",
+        "name": "referee2",
+        "kind": "skill",
+        "command": "/referee2",
+        "tagline": "A fresh-session audit that files a report and never edits your code.",
+        "sourcePath": ".claude/skills/referee2/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/referee2 .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/referee2/SKILL.md",
+            "bytes": 9538,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/referee2/SKILL.md"
+          }
+        ]
+      },
+      {
+        "id": "blindspot",
+        "name": "blindspot",
+        "kind": "skill",
+        "command": "/blindspot",
+        "tagline": "Peripheral-vision audit: what the author can no longer see in their own output.",
+        "sourcePath": ".claude/skills/blindspot/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/blindspot .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/blindspot/SKILL.md",
+            "bytes": 11027,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/blindspot/SKILL.md"
+          }
+        ]
+      },
+      {
+        "id": "bibcheck",
+        "name": "bibcheck",
+        "kind": "skill",
+        "command": "/bibcheck",
+        "tagline": "Many-agent bibliography audit: one narrow agent per citation or per field.",
+        "sourcePath": ".claude/skills/bibcheck/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/bibcheck .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/bibcheck/SKILL.md",
+            "bytes": 7465,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/bibcheck/SKILL.md"
+          },
+          {
+            "path": ".claude/skills/bibcheck/methodology.md",
+            "bytes": 4399,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/bibcheck/methodology.md"
+          }
+        ]
+      },
+      {
+        "id": "split-pdf",
+        "name": "split-pdf",
+        "kind": "skill",
+        "command": "/split-pdf",
+        "tagline": "Split a paper into 4-page chunks and read them three at a time.",
+        "sourcePath": ".claude/skills/split-pdf/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/split-pdf .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/split-pdf/SKILL.md",
+            "bytes": 11688,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/split-pdf/SKILL.md"
+          },
+          {
+            "path": ".claude/skills/split-pdf/methodology.md",
+            "bytes": 4554,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/split-pdf/methodology.md"
+          }
+        ]
+      },
+      {
+        "id": "tikz",
+        "name": "tikz",
+        "kind": "skill",
+        "command": "/tikz",
+        "tagline": "Three visual-collision checks for figures that compile cleanly but look wrong.",
+        "sourcePath": ".claude/skills/tikz/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/tikz .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/tikz/SKILL.md",
+            "bytes": 6910,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/tikz/SKILL.md"
+          }
+        ]
+      },
+      {
+        "id": "newproject",
+        "name": "newproject",
+        "kind": "skill",
+        "command": "/newproject",
+        "tagline": "Scaffold a research project: folders, CLAUDE.md, documented README.",
+        "sourcePath": ".claude/skills/newproject/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills .claude/commands && cp -r /tmp/mixtapetools/.claude/skills/newproject .claude/skills/ && cp /tmp/mixtapetools/.claude/commands/newproject.md .claude/commands/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/newproject/SKILL.md",
+            "bytes": 3623,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/newproject/SKILL.md"
+          },
+          {
+            "path": ".claude/commands/newproject.md",
+            "bytes": 5641,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/commands/newproject.md"
+          }
+        ]
+      },
+      {
+        "id": "compiledeck",
+        "name": "compiledeck",
+        "kind": "skill",
+        "command": "/compiledeck",
+        "tagline": "Beamer decks under the Rhetoric of Decks: measurable rules, not exhortations.",
+        "sourcePath": ".claude/skills/compiledeck/SKILL.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p .claude/skills && cp -r /tmp/mixtapetools/.claude/skills/compiledeck .claude/skills/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": ".claude/skills/compiledeck/SKILL.md",
+            "bytes": 12436,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/compiledeck/SKILL.md"
+          },
+          {
+            "path": ".claude/skills/compiledeck/domain_patterns.md",
+            "bytes": 4603,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/compiledeck/domain_patterns.md"
+          },
+          {
+            "path": ".claude/skills/compiledeck/palette_reference.md",
+            "bytes": 2701,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/compiledeck/palette_reference.md"
+          },
+          {
+            "path": ".claude/skills/compiledeck/tikz_rules.md",
+            "bytes": 15420,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/.claude/skills/compiledeck/tikz_rules.md"
+          }
+        ]
+      },
+      {
+        "id": "protect-raw-data",
+        "name": "protect-raw-data",
+        "kind": "hook",
+        "command": "protect-raw-data",
+        "tagline": "Three layers that keep data/raw unchangeable: hook, kernel lock, SHA-256 manifest.",
+        "sourcePath": "hooks/protect-raw-data/protect-raw-data.sh",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && mkdir -p ~/.claude/hooks scripts && cp /tmp/mixtapetools/hooks/protect-raw-data/seal_raw.sh /tmp/mixtapetools/hooks/protect-raw-data/check_raw.sh /tmp/mixtapetools/hooks/protect-raw-data/raw_manifest.py scripts/ && install -m 755 /tmp/mixtapetools/hooks/protect-raw-data/protect-raw-data.sh ~/.claude/hooks/ && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": "hooks/protect-raw-data/protect-raw-data.sh",
+            "bytes": 4379,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/hooks/protect-raw-data/protect-raw-data.sh"
+          },
+          {
+            "path": "hooks/protect-raw-data/seal_raw.sh",
+            "bytes": 3348,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/hooks/protect-raw-data/seal_raw.sh"
+          },
+          {
+            "path": "hooks/protect-raw-data/raw_manifest.py",
+            "bytes": 6026,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/hooks/protect-raw-data/raw_manifest.py"
+          },
+          {
+            "path": "hooks/protect-raw-data/check_raw.sh",
+            "bytes": 1248,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/hooks/protect-raw-data/check_raw.sh"
+          },
+          {
+            "path": "hooks/protect-raw-data/README.md",
+            "bytes": 4165,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/hooks/protect-raw-data/README.md"
+          }
+        ]
+      },
+      {
+        "id": "claude-md",
+        "name": "CLAUDE.md",
+        "kind": "template",
+        "command": "CLAUDE.md",
+        "tagline": "The research-project CLAUDE.md template: roles, rules, what the agent may and may not touch.",
+        "sourcePath": "claude/CLAUDE.md",
+        "installCommand": "git clone --depth 1 https://github.com/scunning1975/MixtapeTools.git /tmp/mixtapetools && cp /tmp/mixtapetools/claude/CLAUDE.md ./CLAUDE.md && rm -rf /tmp/mixtapetools",
+        "files": [
+          {
+            "path": "claude/CLAUDE.md",
+            "bytes": 3410,
+            "url": "https://github.com/scunning1975/MixtapeTools/blob/9163a2e791db841870571598a70aaf6accd816f1/claude/CLAUDE.md"
+          }
+        ]
+      }
+    ]
+  }
 }

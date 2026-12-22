@@ -139,5 +139,6 @@ export type ActiveRoute =
   | { view: 'detail'; item: CatalogItem; fromType: ComponentTypePlural }
   | { view: 'my-mixtapes' }
   | { view: 'plugins' }
+  | { view: 'research' }
   | { view: 'trending' }
   | { view: 'jobs' };

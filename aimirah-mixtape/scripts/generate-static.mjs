@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const snapshot = JSON.parse(readFileSync(resolve(root, 'src/data/catalogSnapshot.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/data/upstream-manifest.json'), 'utf8'));
+const research = JSON.parse(readFileSync(resolve(root, 'src/data/researchSide.json'), 'utf8'));
 
 export const SITE_URL = 'https://aimirah-mixtape.vercel.app';
 const CLI = 'npx claude-code-templates@latest';
@@ -86,6 +87,22 @@ out(
       counts: Object.fromEntries(TYPES.map((t) => [t, items.filter((i) => i.type === t).length])),
       components: items,
       plugins,
+      researchSide: {
+        repo: research.meta.repo,
+        commit: research.meta.commit,
+        author: research.meta.author,
+        license: research.meta.license,
+        items: research.items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          kind: i.kind,
+          command: i.command,
+          tagline: i.tagline,
+          sourcePath: i.sourcePath,
+          installCommand: i.installCmd,
+          files: i.files.map((f) => ({ path: f.path, bytes: f.bytes, url: f.url })),
+        })),
+      },
     },
     null,
     2
@@ -117,6 +134,12 @@ ${counts}
 
 ## Plugins (${plugins.length})
 ${plugins.map((p) => `- ${p.name} — ${p.repo} (${p.license || 'see repo'})`).join('\n')}
+
+## Side A · Research Kit (${research.items.length} real components, ${research.items.reduce((n, i) => n + i.files.length, 0)} files)
+Verbatim files from ${research.meta.repo}@${research.meta.commit.slice(0, 7)}
+by ${research.meta.author} — ${research.meta.license}.
+${research.items.map((i) => `- ${i.command} (${i.kind}) — ${i.tagline} [${i.files.map((f) => f.path).join(', ')}]`).join('\n')}
+Included in ${SITE_URL}/catalog.json under "researchSide" (paths and install commands; the file text is displayed on the site).
 
 ## Upstream project
 - Repository: https://github.com/${manifest.upstream}
