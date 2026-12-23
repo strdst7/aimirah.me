@@ -9,3 +9,7 @@ build/
 *.local
 .DS_Store
 *.log
+
+# GSD local install (regenerate with: npx @opengsd/gsd-core@latest --local --claude --pi)
+.claude/
+.pi/
