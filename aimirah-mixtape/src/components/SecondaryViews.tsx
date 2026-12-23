@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
+  CATALOG_COUNTS,
   CATALOG_TOTAL,
   CATALOG_TOTAL_LABEL,
   CLI_PACKAGE,
+  SITE_URL,
+  UPSTREAM,
   formatComponentTitle,
   JOBS_DATA,
   lookupCatalogItem,
@@ -128,7 +131,7 @@ export const JobsView: React.FC<{
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-orange-500/15 text-orange-400 font-mono text-[10px] font-bold uppercase tracking-wider mb-2">
-              AI Native Engineering Roles · {JOBS_DATA?.totalJobs ?? jobs.length} Open
+              AI Native Engineering Roles · {JOBS_DATA?.totalJobs ?? jobs.length} listed in upstream snapshot of {UPSTREAM.snapshotDate}
             </div>
             <h1 className="text-2xl font-mono font-bold text-[var(--color-text-primary)]">
               Jobs Using Claude Code &amp; Agentic Workflows
@@ -277,13 +280,13 @@ export const TrendingView: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-mono font-bold text-[var(--color-text-primary)]">
-            aimirah.mixtape Live Telemetry &amp; Charts
+            Catalogue statistics (upstream snapshot)
           </h1>
           <p className="text-xs font-mono text-[var(--color-text-secondary)] mt-1">
-            Real-time CLI installations across {stats.totalCountries} countries
+            CLI installations across {stats.totalCountries} countries — upstream snapshot of {UPSTREAM.snapshotDate}
           </p>
         </div>
-        <span className="hot-badge">● Live Telemetry Active</span>
+        <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
       </div>
 
       {/* KPI Strip */}
@@ -513,16 +516,16 @@ export const PluginsView: React.FC<{
     <div className="max-w-7xl mx-auto px-6 py-8 animate-fade-in-up">
       <div className="rounded-2xl border border-[var(--color-border)] bg-gradient-to-br from-[var(--color-surface-1)] to-[var(--color-surface-2)] p-6 mb-6">
         <h1 className="text-2xl font-mono font-bold text-[var(--color-text-primary)] mb-2">
-          Claude Code Plugin Marketplaces
+          Plugins in the upstream catalogue
         </h1>
         <p className="text-xs text-[var(--color-text-secondary)] max-w-2xl mb-4">
-          Discover community and official plugin registries indexed by aimirah.mixtape. Copy any slash command below and paste it inside an active Claude Code session.
+          Real plugins listed in the upstream claude-code-templates catalogue, each pointing at its source repository. The install command calls the upstream CLI. Entries verified {UPSTREAM.verifiedAt}.
         </p>
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search plugin marketplaces (security, postgres, frontend, rust, official)..."
+          placeholder="Search plugins (security, design, productivity, finance)..."
           className="w-full max-w-lg bg-[var(--color-surface-0)] border border-[var(--color-border)] rounded-lg px-3.5 py-2 text-xs font-mono text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] outline-none focus:border-[var(--color-accent)]"
         />
       </div>
@@ -546,9 +549,14 @@ export const PluginsView: React.FC<{
                 {plugin.description}
               </p>
               <div className="flex flex-wrap gap-1.5">
-                <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent)]">
-                  {plugin.pluginCount} plugins
-                </span>
+                <a
+                  href={plugin.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent)] hover:underline"
+                >
+                  {plugin.author} ↗
+                </a>
                 {plugin.tags.map((tag) => (
                   <span
                     key={tag}
@@ -569,12 +577,12 @@ export const PluginsView: React.FC<{
                 onClick={() => {
                   navigator.clipboard?.writeText(plugin.installCmd);
                   setCopiedId(plugin.id);
-                  onNotify(`Copied ${plugin.name} marketplace command!`);
+                  onNotify(`Copied install command for ${plugin.name}`);
                   setTimeout(() => setCopiedId(null), 1800);
                 }}
                 className="w-full py-2 rounded-lg bg-[var(--color-surface-2)] hover:bg-[var(--color-accent)] text-[var(--color-text-primary)] hover:text-white border border-[var(--color-border)] hover:border-[var(--color-accent)] font-mono text-xs font-semibold transition-colors cursor-pointer"
               >
-                {copiedId === plugin.id ? '✓ Copied Slash Command' : 'Copy Marketplace Command'}
+                {copiedId === plugin.id ? '✓ Copied' : 'Copy Install Command'}
               </button>
             </div>
           </div>
@@ -780,13 +788,17 @@ export const SpecModal: React.FC<{
 
   const contentMap = {
     docs: {
-      title: 'aimirah.mixtape — CLI & Batch Installation Guide',
-      body: `# Quick Start with aimirah-mixtape CLI
+      title: 'aimirah.mixtape — install guide',
+      body: `# Installing with the upstream CLI
 
-# 1. Interactive Picker (browse all ${CATALOG_TOTAL_LABEL}+ tracks in terminal)
+aimirah.mixtape is a browser for the open-source claude-code-templates catalogue
+by ${UPSTREAM.author} (${UPSTREAM.license}), ${UPSTREAM.url}.
+Every command below calls that project's published CLI.
+
+# 1. Interactive picker (browse all components in the terminal)
 ${CLI_PACKAGE}
 
-# 2. Install a single component by flag
+# 2. Install one component by flag
 ${CLI_PACKAGE} --skill ai-maestro/agent-management
 ${CLI_PACKAGE} --agent development-team/frontend-developer
 ${CLI_PACKAGE} --command testing/generate-tests
@@ -794,57 +806,46 @@ ${CLI_PACKAGE} --mcp database/postgres-mcp
 ${CLI_PACKAGE} --hook security/pre-commit-secrets
 ${CLI_PACKAGE} --setting permissions/strict-production
 
-# 3. Mix multiple components into one project command
+# 3. Mix several components into one command
 ${CLI_PACKAGE} \\
   --skill ai-maestro/agent-management \\
   --agent development-team/frontend-developer \\
   --command testing/generate-tests
 
-All files are plain Markdown (.md) or JSON (.json) written directly to .claude/ and .mcp.json.`,
+Files are written to .claude/ and .mcp.json by the upstream CLI.
+Component paths on this site were verified against ${UPSTREAM.repo}@${UPSTREAM.verifiedCommit.slice(0, 7)} on ${UPSTREAM.verifiedAt}.`,
     },
     llms: {
-      title: '/llms.txt — Machine-Readable Agent Discovery Index',
-      body: `# aimirah.mixtape (Open-Source Claude Code Catalog)
+      title: '/llms.txt — machine-readable index',
+      body: `# aimirah.mixtape — browsable index of the claude-code-templates catalogue
 
-> Open-source catalog and CLI of ${CATALOG_TOTAL_LABEL}+ ready-to-use components for Claude Code: skills, subagents, slash commands, hooks, MCP server configurations, settings, loops, and mods.
+> ${CATALOG_TOTAL_LABEL} components for Claude Code (skills, agents, commands, hooks, MCP
+> presets, settings, loops, mods) from ${UPSTREAM.repo}, licensed ${UPSTREAM.license}.
+> This site ships metadata only; file contents live in the upstream repository.
 
-## How an AI Agent Should Use aimirah.mixtape
-1. Inspect plain-file source directly in the UI or via /openapi.json endpoints.
-2. Verify static risk score from NVIDIA SkillSpector Scanner before installing hooks or MCP servers.
-3. Install into workspace root with one command:
-   \`${CLI_PACKAGE} --skill <category>/<name> --agent <category>/<name>\`
+## How an agent should use this site
+1. Read ${SITE_URL}/llms.txt (live file) for the index, ${SITE_URL}/catalog.json for every
+   component with its upstream URL and install command, and ${SITE_URL}/openapi.json for the contract.
+2. Open the upstream URL before installing; this site does not host file contents.
+3. Install with the upstream CLI: ${CLI_PACKAGE} <flag> <category>/<name>
 
-## Catalog Counts
-- Skills: 891 (--skill)
-- Agents: 422 (--agent)
-- Slash Commands: 288 (--command)
-- MCP Servers: 107 (--mcp)
-- Settings: 77 (--setting)
-- Hooks: 63 (--hook)
-- Mods: 44 (--mod)
-- Loops: 18 (--loop)`,
+## Counts (upstream commit ${UPSTREAM.verifiedCommit.slice(0, 7)})
+- Skills: ${CATALOG_COUNTS.skills.toLocaleString('en-US')} browsable rows (see /catalog.json for the exact list and flags)`,
     },
     openapi: {
-      title: '/openapi.json — OpenAPI 3.1 Catalog Specification',
+      title: '/openapi.json — OpenAPI 3.1 catalog contract',
       body: JSON.stringify(
         {
           openapi: '3.1.0',
           info: {
-            title: 'aimirah.mixtape Catalog API',
-            version: '2.4.0',
-            description: 'Read-only JSON endpoints for searching and reading Claude Code components.',
+            title: 'aimirah.mixtape catalog',
+            version: '1.0.0',
+            description: `Static JSON index of ${UPSTREAM.repo} components. Metadata only.`,
           },
-          servers: [{ url: 'https://aimirah.mixtape' }],
+          servers: [{ url: SITE_URL }],
           paths: {
-            '/search-index.json': {
-              get: { summary: `List all ${CATALOG_TOTAL_LABEL}+ catalog components with metadata and categories` },
-            },
-            '/components/{type}.json': {
-              get: { summary: 'Retrieve full array for skills, agents, commands, mcps, hooks, settings, mods, loops' },
-            },
-            '/trending-data.json': {
-              get: { summary: 'Global CLI installation metrics, 30-day curves, and country breakdowns' },
-            },
+            '/catalog.json': { get: { summary: 'All browsable components with type, path, upstreamUrl and install command' } },
+            '/llms.txt': { get: { summary: 'Plain-text index for agents' } },
           },
         },
         null,

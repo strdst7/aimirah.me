@@ -1,0 +1,67 @@
+# aimirah.mixtape — browsable index of the claude-code-templates catalogue
+
+> 2130 components for Claude Code (skills, agents, commands, hooks, MCP
+> presets, settings, loops, mods) from https://github.com/davila7/claude-code-templates,
+> by Daniel (San) Ávila, licensed MIT.
+> Component metadata is read from the upstream tree at commit 43fe0c7e06d3d4fdc85615b780a78ff16c50b568 (2026-12-23).
+> Download counts and security scans come from an earlier upstream snapshot dated 2026-10-19.
+
+## What this site is
+aimirah.mixtape is a browser. It ships metadata only and does not host or reproduce
+component files. Use upstreamUrl to read the real file before installing.
+
+## How an agent should use it
+1. Fetch https://aimirah-mixtape.vercel.app/catalog.json for every component (type, path, description, upstreamUrl, installCommand).
+2. Fetch https://aimirah-mixtape.vercel.app/openapi.json for the contract of these files.
+3. Install with the upstream CLI: npx claude-code-templates@latest <flag> <category>/<name>
+
+## Counts (commit 43fe0c7)
+- skills: 931 (--skill)
+- agents: 423 (--agent)
+- commands: 348 (--command)
+- settings: 90 (--setting)
+- hooks: 66 (--hook)
+- mcps: 200 (--mcp)
+- mods: 54 (--mod)
+- loops: 18 (--loop)
+
+## Plugins (17)
+- design/openclips — https://github.com/openclips/skills/tree/22e95c254d68a6f1705e5a21285405be0f42bc59/plugins/openclips (MIT)
+- design/stitch-build — https://github.com/google-labs-code/stitch-skills/tree/0337446dadde6f8c94210444e2aa9d546126480f/plugins/stitch-build (Apache-2.0)
+- design/stitch-design — https://github.com/google-labs-code/stitch-skills/tree/0337446dadde6f8c94210444e2aa9d546126480f/plugins/stitch-design (Apache-2.0)
+- design/stitch-utilities — https://github.com/google-labs-code/stitch-skills/tree/0337446dadde6f8c94210444e2aa9d546126480f/plugins/stitch-utilities (Apache-2.0)
+- documentation/egm — https://github.com/google/elephant-goldfish-model/tree/b3a35956759bf7f024af2ff061b2e0b44b438e4c/distributions/claude (Apache-2.0)
+- documentation/pdftomarkdown — https://github.com/ThiloReintjes/pdftomarkdown-skill (MIT)
+- finance/senpi-agent — https://github.com/Senpi-ai/senpi-plugin (Apache-2.0)
+- productivity/champion-kit — https://github.com/anthropics/claude-plugins-official/tree/0412be76f50ab4f4f8abff3753efa9269fbbca5b/plugins/champion-kit (Apache-2.0)
+- productivity/computer-use-mini — https://github.com/joenayer/computer-use-mini/tree/849b4af803dff81a0e6e82f2236d5ec0875d1cb6/plugins/claude-directory (MIT)
+- productivity/household-quality-advisor — https://github.com/zhujb60-eng/household-quality-advisor (MIT)
+- productivity/nextshift — https://github.com/NoxDuo/nextshift (MIT)
+- productivity/o-plus-plus — https://github.com/Syntropi-ai/o-plus-plus-mcp/tree/4b8305b02f4e51f4d22c1decb0c18a267786b77d/claude (Apache-2.0)
+- productivity/subagents-pane — https://github.com/qaokss/claude-agents-view (MIT)
+- quality-gates/ratchet — https://github.com/krishansubudhi/ratchet/tree/2d7dd0cca363731135982b933414ceaef7015fa3/plugin (Apache-2.0)
+- quality-gates/red-first-review — https://github.com/tonydzi/agent-plugins/tree/16eb6879955ee414ebdda83b8a8bb55b011b2451/plugins/red-first-review (MIT)
+- security/hushout — https://github.com/Nivethan1/hushout (MIT)
+- sports/soccer-data — https://github.com/sports-data-hq/sportsdatahq-skills/tree/9884f9dc315ecf5675e4fd7ed4b315ba268e59fd/plugins/soccer-data (MIT)
+
+## Side A · Research Kit (9 real components, 19 files)
+Verbatim files from scunning1975/MixtapeTools@9163a2e
+by Scott Cunningham — Use freely — attribution appreciated (MixtapeTools README).
+- /referee2 (skill) — A fresh-session audit that files a report and never edits your code. [.claude/skills/referee2/SKILL.md]
+- /blindspot (skill) — Peripheral-vision audit: what the author can no longer see in their own output. [.claude/skills/blindspot/SKILL.md]
+- /bibcheck (skill) — Many-agent bibliography audit: one narrow agent per citation or per field. [.claude/skills/bibcheck/SKILL.md, .claude/skills/bibcheck/methodology.md]
+- /split-pdf (skill) — Split a paper into 4-page chunks and read them three at a time. [.claude/skills/split-pdf/SKILL.md, .claude/skills/split-pdf/methodology.md]
+- /tikz (skill) — Three visual-collision checks for figures that compile cleanly but look wrong. [.claude/skills/tikz/SKILL.md]
+- /newproject (skill) — Scaffold a research project: folders, CLAUDE.md, documented README. [.claude/skills/newproject/SKILL.md, .claude/commands/newproject.md]
+- /compiledeck (skill) — Beamer decks under the Rhetoric of Decks: measurable rules, not exhortations. [.claude/skills/compiledeck/SKILL.md, .claude/skills/compiledeck/domain_patterns.md, .claude/skills/compiledeck/palette_reference.md, .claude/skills/compiledeck/tikz_rules.md]
+- protect-raw-data (hook) — Three layers that keep data/raw unchangeable: hook, kernel lock, SHA-256 manifest. [hooks/protect-raw-data/protect-raw-data.sh, hooks/protect-raw-data/seal_raw.sh, hooks/protect-raw-data/raw_manifest.py, hooks/protect-raw-data/check_raw.sh, hooks/protect-raw-data/README.md]
+- CLAUDE.md (template) — The research-project CLAUDE.md template: roles, rules, what the agent may and may not touch. [claude/CLAUDE.md]
+Included in https://aimirah-mixtape.vercel.app/catalog.json under "researchSide" (paths and install commands; the file text is displayed on the site).
+
+## Upstream project
+- Repository: https://github.com/davila7/claude-code-templates
+- CLI package: https://www.npmjs.com/package/claude-code-templates
+- Site: https://aitmpl.com
+
+## This site
+- Source: https://github.com/strdst7/aimirah.me/tree/main/aimirah-mixtape
