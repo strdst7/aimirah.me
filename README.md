@@ -30,7 +30,7 @@ The other sites cover motion design, a component catalogue, a video archive, and
 | --- | --- | --- |
 | [`clone-reframed-online-website`](clone-reframed-online-website/) | Primary portfolio with four image comparisons, a manifesto, and scroll effects | [aimirah.me](https://aimirah.me) |
 | [`clone-string-tune-website`](clone-string-tune-website/) | MI4Inc. motion study | [mi4inc.com](https://mi4inc.com) |
-| [`aimirah-mixtape`](aimirah-mixtape/) | Catalogue of skills, agents, commands, and other components with saved collections | No public link configured in the repository |
+| [`aimirah-mixtape`](aimirah-mixtape/) | Catalogue of skills, agents, commands, and other components with saved collections | [Vercel preview](https://aimirah-mixtape.vercel.app/) |
 | [`kdmirah-studio`](kdmirah-studio/) | Opus 5.5 video archive | [Vercel preview](https://kdmirah-studio.vercel.app/) |
 | [`pasarapi-mini-bounty-announcement`](pasarapi-mini-bounty-announcement/) | PASAR.DATA dashboard for Malaysian public datasets | [Vercel preview](https://pasarapi-mini-bounty-announcement.vercel.app/) |
 
@@ -144,7 +144,7 @@ Each workspace job typechecks, builds, and checks for `dist/index.html`.
 | --- | --- | --- |
 | Primary portfolio | `aimirah.me` via [`public/CNAME`](clone-reframed-online-website/public/CNAME) | GitHub Pages domain recorded |
 | MI4Inc. motion study | `mi4inc.com` | Vercel project config lives outside this repository |
-| Mixtape | No public destination recorded | Hosting not configured here |
+| Mixtape | `aimirah-mixtape.vercel.app` in portfolio links | Preview link recorded, deployment config not included |
 | Studio | `kdmirah-studio.vercel.app` in portfolio links | Preview link recorded, deployment config not included |
 | PASAR.DATA | `pasarapi-mini-bounty-announcement.vercel.app` in portfolio links | Preview link recorded, deployment config not included |
 

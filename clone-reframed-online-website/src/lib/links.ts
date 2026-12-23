@@ -6,7 +6,8 @@
  * - mi4inc.com            → clone-string-tune-website (Vercel)
  * - pasarapi-mini-bounty-announcement.vercel.app → pasarapi-mini-bounty-announcement
  * - kdmirah-studio.vercel.app → kdmirah-studio
- * - aimirah-mixtape awaits a reachable public destination.
+ * - aimirah-mixtape.vercel.app → aimirah-mixtape (LINK-06; live check 2026-12-22: `/` and
+ *   `/llms.txt`, `/catalog.json` return HTTP 200).
  *
  * Preview URLs are intentionally kept out of component bodies so a rotated
  * preview deployment only needs updating here (CONCERNS.md #7).
@@ -26,6 +27,11 @@ export const STANDALONE_PROJECTS = [
     index: "03",
     title: "kdmirah Studio",
     href: "https://kdmirah-studio.vercel.app/",
+  },
+  {
+    index: "04",
+    title: "aimirah.mixtape",
+    href: "https://aimirah-mixtape.vercel.app/",
   },
 ] as const;
 

@@ -25,16 +25,17 @@ function projectLinks(markup: string) {
 }
 
 describe("standalone project links", () => {
-  it("renders three checked destinations in order with safe new-tab names", () => {
+  it("renders four checked destinations in order with safe new-tab names", () => {
     mockedProjects.current = [...realProjects];
     mockedProjects.creativeGarage = [];
     const markup = renderToStaticMarkup(createElement(IndexSection));
     const links = projectLinks(markup);
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     expect(realProjects.map(({ index, title, href }) => [index, title, href])).toEqual([
       ["01", "PASAR.DATA", "https://pasarapi-mini-bounty-announcement.vercel.app/"],
       ["02", "MI4Inc. Motion Study", "https://mi4inc.com"],
       ["03", "kdmirah Studio", "https://kdmirah-studio.vercel.app/"],
+      ["04", "aimirah.mixtape", "https://aimirah-mixtape.vercel.app/"],
     ]);
     for (const [i, [, attributes, content]] of links.entries()) {
       expect(attributes).toContain(`href="${realProjects[i].href}"`);
@@ -46,7 +47,7 @@ describe("standalone project links", () => {
       expect(content).toContain("(opens in a new tab)");
       expect(content).toContain("aria-hidden=\"true\"");
     }
-    expect(markup).not.toContain("aimirah.mixtape");
+    expect(markup).not.toContain("aimirah.mixtape/");
   });
 
   it("shows the documented empty message without a link", () => {
@@ -65,7 +66,7 @@ describe("standalone project links", () => {
     const links = projectLinks(markup);
 
     expect(markup).toContain("Creative Garage");
-    expect(links).toHaveLength(11);
+    expect(links).toHaveLength(12);
     expect(realCreativeGarageProjects.map(({ index, title, href }) => [index, title, href])).toEqual([
       ["01", "Mirage", "https://mirage-miii.vercel.app/"],
       ["02", "Nocturnal Dream", "https://nocturnal-dream.vercel.app/"],
@@ -76,7 +77,7 @@ describe("standalone project links", () => {
       ["07", "Aimirah — MI4 Inc.", "https://aimirah-mi4.netlify.app/"],
       ["08", "kdmirah Studio", "https://kdmirah-studio.vercel.app/"],
     ]);
-    for (const [index, [, attributes, content]] of links.slice(3).entries()) {
+    for (const [index, [, attributes, content]] of links.slice(4).entries()) {
       expect(attributes).toContain(`href="${realCreativeGarageProjects[index].href}"`);
       expect(attributes).toContain('target="_blank"');
       expect(attributes).toContain('rel="noopener noreferrer"');
