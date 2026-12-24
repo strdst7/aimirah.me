@@ -73,7 +73,7 @@ each chapter's sample keeps its own licence).
   to the real file at the pinned commit.
 - Served at runtime as `/thirty-agents.json` (also under `thirtyAgents` in
   `/catalog.json`, listed in `/llms.txt` and documented in `/openapi.json`) so the
-  view costs nothing in the single-file bundle.
+  view costs nothing in the app bundle.
 
 ## Regenerating the catalogue
 
@@ -102,7 +102,7 @@ snapshot data in the UI.
 - `public/llms.txt` — plain-text index for agents
 - `public/openapi.json` — contract for the two files above
 - `public/thirty-agents.json` — Side B · Thirty Agents chapter list
-- `index.html` crawlable shell — `node scripts/prerender-shell.mjs` (`npm run generate:shell`) writes a plain-HTML header, H1 and sections between the `<!-- shell:start -->` / `<!-- shell:end -->` markers inside `<div id="root">`. The single-file app is client-rendered, so the shell gives crawlers real copy; React's `createRoot()` replaces it on mount. The copy is generated from `catalog-meta.json`, `researchSide.json` and `thirtyAgents.json`, so counts cannot drift.
+- `index.html` crawlable shell — `node scripts/prerender-shell.mjs` (`npm run generate:shell`) writes a plain-HTML header, H1 and sections between the `<!-- shell:start -->` / `<!-- shell:end -->` markers inside `<div id="root">`. The app bundle is client-rendered, so the shell gives crawlers real copy; React's `createRoot()` replaces it on mount. The copy is generated from `catalog-meta.json`, `researchSide.json` and `thirtyAgents.json`, so counts cannot drift.
 - `public/robots.txt`, `public/sitemap.xml` — pointing at the Vercel deployment
 
 ## Development
@@ -113,6 +113,14 @@ npm run typecheck
 npm run build      # regenerates static files, then tsc + vite build
 npx vitest run     # from the repo root; includes tests/mixtape-catalog.test.ts
 ```
+
+Budgets enforced by `scripts/check-budget.mjs`: `dist/index.html` ≤ 24 kB raw / 6 kB gzip,
+`dist/assets/*.js` ≤ 450 kB / 120 kB gzip, `dist/assets/*.css` ≤ 80 kB / 16 kB gzip,
+`public/catalog-index.json` ≤ 1536 kB / 400 kB gzip; inline `<script>` ≤ 2 kB and no inline
+`<style>`. The app bundle and stylesheet are content-hashed external files under
+`dist/assets/` (module scripts defer by default), so the HTML document stays small and the
+JS/CSS are cached separately. The 2,130 catalogue rows are fetched at runtime from
+`public/catalog-index.json`, so they never inflate the whole-page payload.
 
 ## Licence
 

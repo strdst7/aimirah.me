@@ -2,8 +2,8 @@
 // Writes the crawlable page shell into index.html between the
 // <!-- shell:start --> / <!-- shell:end --> markers inside <div id="root">.
 //
-// The app is a client-rendered single file, so without this the raw HTML has no
-// text for search engines or no-JS readers. The shell is plain semantic HTML
+// The app bundle is a client-rendered external script, so without this the raw
+// HTML would have no text for search engines or no-JS readers. The shell is plain semantic HTML
 // built from the same data the app uses; React's createRoot() replaces it on mount.
 // Run via `npm run prebuild` (or `node scripts/prerender-shell.mjs`).
 
