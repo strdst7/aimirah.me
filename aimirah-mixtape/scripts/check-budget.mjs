@@ -70,7 +70,7 @@ if (!existsSync(assetsDir)) {
 }
 
 const html = readFileSync(resolve(root, 'dist/index.html'), 'utf8');
-const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi)];
 const biggestInline = Math.max(0, ...inlineScripts.map((m) => m[1].length));
 if (biggestInline > MAX_INLINE_SCRIPT) {
   fail(`check-budget: OVER BUDGET inline <script> in index.html is ${(biggestInline / KB).toFixed(1)} kB — limit ${(MAX_INLINE_SCRIPT / KB).toFixed(0)} kB`);
