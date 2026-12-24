@@ -282,7 +282,7 @@ describe('Phase 2: the shell fetches the catalogue at runtime inside the bundle 
       const built = readFileSync(distIndex, 'utf8');
       expect(built).toMatch(/<script type="module"[^>]*src="\/assets\/[^"]+\.js"/);
       expect(built).toMatch(/<link rel="stylesheet"[^>]*href="\/assets\/[^"]+\.css"/);
-      const inline = [...built.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+      const inline = [...built.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi)];
       expect(Math.max(0, ...inline.map((m) => m[1].length))).toBeLessThanOrEqual(2 * 1024);
       expect([...built.matchAll(/<style\b/g)].length).toBe(0);
     }
@@ -742,5 +742,50 @@ describe('Skip-to-content link', () => {
     expect(css).toMatch(/\.skip-link:focus[^{]*\{[^}]*transform:\s*none/s);
     expect(css).toMatch(/\.skip-link:focus[^{]*\{[^}]*opacity:\s*1/s);
     expect(css).not.toMatch(/\.skip-link\s*\{[^}]*display:\s*none/s);
+  });
+});
+
+describe('Structured data (JSON-LD)', () => {
+  it('index.html carries valid Organization, WebSite and FAQPage JSON-LD matching visible copy', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(blocks.length).toBe(1);
+    const data = JSON.parse(blocks[0][1]) as {
+      '@context': string;
+      '@graph': Array<Record<string, unknown>>;
+    };
+    expect(data['@context']).toBe('https://schema.org');
+    const types = data['@graph'].map((g) => g['@type']);
+    expect(types).toEqual(['Organization', 'WebSite', 'FAQPage']);
+    const org = data['@graph'][0] as { name: string; url: string; sameAs: string[] };
+    expect(org.name).toBe('aimirah.mixtape');
+    expect(org.url).toBe('https://aimirah-mixtape.vercel.app/');
+    expect(org.sameAs).toContain('https://github.com/strdst7/aimirah-mixtape');
+    const site = data['@graph'][1] as { name: string; description: string; inLanguage: string };
+    expect(site.description).toBe('Mix 2,130 Claude Code components into one install command.');
+    expect(site.inLanguage).toBe('en');
+    const faq = data['@graph'][2] as {
+      mainEntity: Array<{ '@type': string; name: string; acceptedAnswer: { '@type': string; text: string } }>;
+    };
+    expect(faq.mainEntity.length).toBe(5);
+    for (const q of faq.mainEntity) {
+      expect(q['@type']).toBe('Question');
+      expect(q.acceptedAnswer['@type']).toBe('Answer');
+      // Each question and answer is visible in the HTML shell as well.
+      expect(html).toContain(q.name);
+      expect(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).toContain(q.acceptedAnswer.text.slice(0, 40));
+    }
+  });
+
+  it('privacy, terms and contact pages carry WebPage JSON-LD with canonical URLs', () => {
+    for (const slug of ['privacy', 'terms', 'contact']) {
+      const html = readFileSync(join(publicDir, `${slug}.html`), 'utf8');
+      const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      expect(m, slug).toBeTruthy();
+      const data = JSON.parse(m![1]) as { '@graph': Array<Record<string, unknown>> };
+      const page = data['@graph'].find((g) => g['@type'] === 'WebPage')!;
+      expect(page.url).toBe(`https://aimirah-mixtape.vercel.app/${slug}`);
+      expect(data['@graph'].some((g) => g['@type'] === 'Organization' && g.name === 'aimirah.mixtape')).toBe(true);
+    }
   });
 });

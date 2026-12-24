@@ -22,8 +22,66 @@ const total = n(counts.total);
 const verdict = {};
 for (const item of thirty.items) verdict[item.verdictKind] = (verdict[item.verdictKind] ?? 0) + 1;
 const [major, minor] = meta.upstream.split('/');
+const SITE = 'https://aimirah-mixtape.vercel.app';
+const SITE_REPO = 'https://github.com/strdst7/aimirah-mixtape';
 
 export const HEADLINE = `Mix ${total} Claude Code components into one install command`;
+
+const FAQ = [
+  { q: 'Is it free?', a: 'Yes. The index is free and needs no account.' },
+  {
+    q: 'Does the site track me?',
+    a: 'No. There are no analytics scripts. App state stays in your browser\'s local storage. See the <a href="/privacy">privacy policy</a>.',
+  },
+  {
+    q: 'How fresh is the data?',
+    a: `Rows come from the pinned ${meta.snapshotDate} snapshot. Upstream may have changed since then, so check the linked file.`,
+  },
+  {
+    q: 'Can I install one component only?',
+    a: 'Yes. Copy that component\'s command from its page, or build a small stack with only the picks you want.',
+  },
+  {
+    q: 'Where do bugs go?',
+    a: 'Report site issues through the <a href="/contact">contact page</a>. Report component bugs in the project that owns the code.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE}/#organization`,
+      name: 'aimirah.mixtape',
+      url: `${SITE}/`,
+      description:
+        'Independent free index of Claude Code components: skills, subagents, slash commands, MCP servers, hooks, mods, settings and loops.',
+      sameAs: [SITE_REPO],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      url: `${SITE}/`,
+      name: 'aimirah.mixtape',
+      description: `Mix ${total} Claude Code components into one install command.`,
+      inLanguage: 'en',
+      publisher: { '@id': `${SITE}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${SITE}/#faq`,
+      url: `${SITE}/`,
+      isPartOf: { '@id': `${SITE}/#website` },
+      mainEntity: FAQ.map(({ q, a: html }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: html.replace(/<[^>]+>/g, '') },
+      })),
+    },
+  ],
+};
+const jsonLdBlock = `<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c')}\n    </script>`;
 
 const shell = `<!-- shell:start -->
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -111,16 +169,7 @@ const shell = `<!-- shell:start -->
   <section>
     <h2>Common questions</h2>
     <dl>
-      <dt>Is it free?</dt>
-      <dd>Yes. The index is free and needs no account.</dd>
-      <dt>Does the site track me?</dt>
-      <dd>No. There are no analytics scripts. App state stays in your browser's local storage. See the <a href="/privacy">privacy policy</a>.</dd>
-      <dt>How fresh is the data?</dt>
-      <dd>Rows come from the pinned ${meta.snapshotDate} snapshot. Upstream may have changed since then, so check the linked file.</dd>
-      <dt>Can I install one component only?</dt>
-      <dd>Yes. Copy that component's command from its page, or build a small stack with only the picks you want.</dd>
-      <dt>Where do bugs go?</dt>
-      <dd>Report site issues through the <a href="/contact">contact page</a>. Report component bugs in the project that owns the code.</dd>
+${FAQ.map(({ q, a: html }) => `      <dt>${q}</dt>\n      <dd>${html}</dd>`).join('\n')}
     </dl>
   </section>
   <footer>
@@ -142,6 +191,16 @@ const end = html.indexOf('<!-- shell:end -->');
 if (start === -1 || end === -1 || end < start) {
   throw new Error('index.html is missing the <!-- shell:start --> / <!-- shell:end --> markers');
 }
-const next = html.slice(0, start) + shell + html.slice(end + '<!-- shell:end -->'.length);
+let next = html.slice(0, start) + shell + html.slice(end + '<!-- shell:end -->'.length);
+
+const jStart = next.indexOf('<!-- jsonld:start -->');
+const jEnd = next.indexOf('<!-- jsonld:end -->');
+if (jStart === -1 || jEnd === -1 || jEnd < jStart) {
+  throw new Error('index.html is missing the <!-- jsonld:start --> / <!-- jsonld:end --> markers');
+}
+next =
+  next.slice(0, jStart) +
+  `<!-- jsonld:start -->\n    ${jsonLdBlock}\n    <!-- jsonld:end -->` +
+  next.slice(jEnd + '<!-- jsonld:end -->'.length);
 writeFileSync(file, next);
-console.log(`prerender-shell: wrote ${shell.length} bytes of crawlable HTML into index.html (h1: "${HEADLINE}")`);
+console.log(`prerender-shell: wrote ${shell.length} bytes of crawlable HTML and ${jsonLdBlock.length} bytes of JSON-LD into index.html (h1: "${HEADLINE}")`);

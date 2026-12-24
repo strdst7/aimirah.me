@@ -33,6 +33,86 @@
         } catch (e) {}
       })();
     </script>
+    <!-- jsonld:start -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://aimirah-mixtape.vercel.app/#organization",
+      "name": "aimirah.mixtape",
+      "url": "https://aimirah-mixtape.vercel.app/",
+      "description": "Independent free index of Claude Code components: skills, subagents, slash commands, MCP servers, hooks, mods, settings and loops.",
+      "sameAs": [
+        "https://github.com/strdst7/aimirah-mixtape"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://aimirah-mixtape.vercel.app/#website",
+      "url": "https://aimirah-mixtape.vercel.app/",
+      "name": "aimirah.mixtape",
+      "description": "Mix 2,130 Claude Code components into one install command.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://aimirah-mixtape.vercel.app/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://aimirah-mixtape.vercel.app/#faq",
+      "url": "https://aimirah-mixtape.vercel.app/",
+      "isPartOf": {
+        "@id": "https://aimirah-mixtape.vercel.app/#website"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is it free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The index is free and needs no account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the site track me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. There are no analytics scripts. App state stays in your browser's local storage. See the privacy policy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How fresh is the data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rows come from the pinned 2026-10-19 snapshot. Upstream may have changed since then, so check the linked file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I install one component only?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Copy that component's command from its page, or build a small stack with only the picks you want."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do bugs go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Report site issues through the contact page. Report component bugs in the project that owns the code."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <!-- jsonld:end -->
   </head>
   <body class="bg-[var(--color-surface-0)] text-[var(--color-text-primary)] antialiased transition-colors duration-200 overflow-x-hidden">
     <div id="root">
