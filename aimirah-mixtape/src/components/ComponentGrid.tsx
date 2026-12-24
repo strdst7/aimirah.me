@@ -4,6 +4,8 @@ import {
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
   CLI_PACKAGE,
+  SITE_REPO,
+  SITE_REPO_LABEL,
   stripExt,
   UPSTREAM,
   formatComponentTitle,
@@ -728,12 +730,12 @@ export const ComponentGrid: React.FC<{
           </a>
           . Source of this site:{' '}
           <a
-            href="https://github.com/strdst7/aimirah-mixtape"
+            href={SITE_REPO}
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-[var(--color-accent)]"
           >
-            strdst7/aimirah-mixtape
+            {SITE_REPO_LABEL}
           </a>
           .
         </p>

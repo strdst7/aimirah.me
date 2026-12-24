@@ -57,6 +57,10 @@ export const UPSTREAM = {
 /** Public URL this site is served from. Used for canonical, sitemap and machine-readable files. */
 export const SITE_URL = 'https://aimirah-mixtape.vercel.app';
 
+/** This site's own GitHub repository. Site-level GitHub links point here, not at the upstream. */
+export const SITE_REPO = 'https://github.com/strdst7/aimirah-mixtape';
+export const SITE_REPO_LABEL = 'strdst7/aimirah-mixtape';
+
 export const CLI_PACKAGE = 'npx claude-code-templates@latest';
 
 export const ASCII_BANNER = [
