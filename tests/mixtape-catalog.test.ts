@@ -271,16 +271,24 @@ describe('Phase 2: the shell fetches the catalogue at runtime inside the bundle 
     expect(side.meta.commit).toBe('9163a2e791db841870571598a70aaf6accd816f1');
   });
 
-  it('built shell and runtime catalogue stay within the Phase 2 budget', () => {
+  it('built shell and runtime catalogue stay within budget', () => {
     const idx = statSync(join(publicDir, 'catalog-index.json')).size;
     expect(idx).toBeLessThanOrEqual(1.5 * 1024 * 1024);
     const distIndex = join(root, 'dist/index.html');
     if (existsSync(distIndex)) {
-      expect(statSync(distIndex).size).toBeLessThanOrEqual(550 * 1024);
+      // HTML payload size audit: the document itself stays tiny; JS and CSS are
+      // content-hashed external files under dist/assets/.
+      expect(statSync(distIndex).size).toBeLessThanOrEqual(24 * 1024);
+      const built = readFileSync(distIndex, 'utf8');
+      expect(built).toMatch(/<script type="module"[^>]*src="\/assets\/[^"]+\.js"/);
+      expect(built).toMatch(/<link rel="stylesheet"[^>]*href="\/assets\/[^"]+\.css"/);
+      const inline = [...built.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+      expect(Math.max(0, ...inline.map((m) => m[1].length))).toBeLessThanOrEqual(2 * 1024);
+      expect([...built.matchAll(/<style\b/g)].length).toBe(0);
     }
   });
 
-  it('App shows loading and error states and ResearchView loads its own payload', () => {
+    it('App shows loading and error states and ResearchView loads its own payload', () => {
     const app = readFileSync(join(srcDir, 'App.tsx'), 'utf8');
     expect(app).toContain('Loading');
     expect(app).toContain('Could not load the catalogue.');
