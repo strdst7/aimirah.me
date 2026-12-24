@@ -589,3 +589,72 @@ describe('Jobs view removed and source link points at this repo', () => {
     for (const f of files) expect(read(f), f).not.toContain('aimirah.me');
   });
 });
+
+describe('Crawlable page shell in index.html', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const visibleText = (doc: string) =>
+    doc
+      .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  it('renders a single benefit-led H1 of 20–90 characters inside the shell', () => {
+    expect(html).toContain('<!-- shell:start -->');
+    expect(html).toContain('<!-- shell:end -->');
+    const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].trim());
+    expect(h1s).toEqual(['Mix 2,130 Claude Code components into one install command']);
+    expect(h1s[0].length).toBeGreaterThanOrEqual(20);
+    expect(h1s[0].length).toBeLessThanOrEqual(90);
+  });
+
+  it('puts real copy in the raw HTML for crawlers and no-JS readers', () => {
+    const text = visibleText(html);
+    const words = text.match(/[A-Za-z0-9][A-Za-z0-9'.,/%:-]*/g) ?? [];
+    expect(words.length).toBeGreaterThanOrEqual(200);
+    for (const phrase of ['2,130', '931 skills', 'How it works', 'Research Kit', 'Thirty Agents', 'Data and provenance', 'claude-code-templates']) {
+      expect(text, phrase).toContain(phrase);
+    }
+    // Short sentences: no sentence runs past 30 words.
+    for (const s of text.split(/[.!?]+/).filter((x) => x.trim())) {
+      expect(s.trim().split(/\s+/).length, s).toBeLessThanOrEqual(30);
+    }
+  });
+
+  it('describes the page in head metadata', () => {
+    const desc = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? '';
+    expect(desc.length).toBeGreaterThanOrEqual(70);
+    expect(desc.length).toBeLessThanOrEqual(180);
+    expect(desc).toContain('2,130');
+    expect(html).toMatch(/<title>[^<]*aimirah\.mixtape[^<]*<\/title>/);
+    expect(html).toContain('<link rel="canonical" href="https://aimirah-mixtape.vercel.app/" />');
+  });
+
+  it('uses specific CTA link text, never generic filler', () => {
+    const labels = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+      href: m[1],
+      label: m[2].replace(/<[^>]+>/g, '').trim(),
+    }));
+    expect(labels.length).toBeGreaterThanOrEqual(7);
+    for (const { label } of labels) {
+      expect(label.length, label).toBeGreaterThan(10);
+      expect(label.toLowerCase(), label).not.toMatch(/^(click here|learn more|read more|more|here)$/);
+    }
+    const hrefs = labels.map((l) => l.href);
+    for (const h of ['/catalog.json', '/llms.txt', '/research-side.json', '/thirty-agents.json', '/openapi.json', '/catalog-index.json', 'https://github.com/strdst7/aimirah-mixtape']) {
+      expect(hrefs, h).toContain(h);
+    }
+  });
+
+  it('matches the H1 shown by the app', () => {
+    const app = readFileSync(join(srcDir, 'App.tsx'), 'utf8');
+    expect(app).toContain('Mix {CATALOG_TOTAL_LABEL} Claude Code components into one install command.');
+  });
+
+  it('the shell generator is idempotent', () => {
+    execFileSync(process.execPath, [join(root, 'scripts/prerender-shell.mjs')], { cwd: root, stdio: 'pipe' });
+    expect(readFileSync(join(root, 'index.html'), 'utf8')).toBe(html);
+  });
+});
