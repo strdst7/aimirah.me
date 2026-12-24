@@ -58,10 +58,46 @@ by Scott Cunningham — Use freely — attribution appreciated (MixtapeTools REA
 - CLAUDE.md (template) — The research-project CLAUDE.md template: roles, rules, what the agent may and may not touch. [claude/CLAUDE.md]
 Included in https://aimirah-mixtape.vercel.app/catalog.json under "researchSide" (paths and install commands; the file text is displayed on the site).
 
+## Side B · Thirty Agents (30 architectures)
+Course by Fareed Khan — MIT (code); each chapter sample keeps its own licence.
+Chapters read from the README of FareedKhan-dev/thirty-agents@8e681ba
+(10 ahead, 13 same result, 6 trade-off, 1 behind). Each entry links to the real code; the course files are not hosted here.
+- 1. Intent Router With a Confidence Cascade (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a01_router.py
+- 2. Prompt Chain With Arithmetic Gates (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a02_chain.py
+- 3. Parallel Workers Over a Contract Playbook (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a03_playbook.py
+- 4. Judge Panel That Reads Both Orders (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a04_jury.py
+- 5. Tool Layer That Enforces Business Rules (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a05_service.py
+- 6. Grounded Text to SQL Analyst (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a06_sql.py
+- 7. Code Mode for Bulky Results (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a07_codemode.py
+- 8. Tool Search Over Hundreds of Functions (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a08_toolsearch.py
+- 9. Plan and Execute With a Ledger (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a09_plan.py
+- 10. Formalize Then Solve (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a10_solver.py
+- 11. Computer Use That Repairs Scripts (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a11_computer.py
+- 12. Evaluator-Optimizer With a Separate Grader (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a12_evaluator.py
+- 13. Finder and Refuter Code Review (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a13_review.py
+- 14. Test Generation With Assurance Filters (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a14_tests.py
+- 15. Migration Harness With Saved Progress (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a15_migrate.py
+- 16. Reproduce-First Coding Agent (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a16_issue.py
+- 17. Agentic RAG With a Sufficiency Check (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a17_rag.py
+- 18. Knowledge Graph RAG (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a18_graph.py
+- 19. Wide Research Across Many Entities (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a19_wide.py
+- 20. Fact-First Ambient Scribe (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a20_scribe.py
+- 21. Handoffs Between Specialists (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a21_handoff.py
+- 22. Socratic Tutor That Withholds the Answer (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a22_tutor.py
+- 23. Negotiation Agent With Hard Limits (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a23_negotiate.py
+- 24. Long-Term Memory in One File (trade-off) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a24_memory.py
+- 25. Executor With an Advisor Model (behind) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a25_advisor.py
+- 26. Prompt Injection Isolation (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a26_injection.py
+- 27. Human Approval Gateway With Checkpoints (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a27_gateway.py
+- 28. Guardrail That Reads the Policy (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a28_guardrail.py
+- 29. Root Cause Hypothesis Tree (same result) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a29_rca.py
+- 30. Scheduled Watch With Saved State (ahead) — https://github.com/FareedKhan-dev/thirty-agents/blob/8e681bacb117101d347eee69de1596be0e5c2b76/agents30/agents/a30_watch.py
+Served as https://aimirah-mixtape.vercel.app/thirty-agents.json and under "thirtyAgents" in https://aimirah-mixtape.vercel.app/catalog.json.
+
 ## Upstream project
 - Repository: https://github.com/davila7/claude-code-templates
 - CLI package: https://www.npmjs.com/package/claude-code-templates
 - Site: https://aitmpl.com
 
 ## This site
-- Source: https://github.com/strdst7/aimirah.me/tree/main/aimirah-mixtape
+- Source: https://github.com/strdst7/aimirah-mixtape

@@ -29,6 +29,24 @@
         }
       }
     },
+    "/thirty-agents.json": {
+      "get": {
+        "summary": "Side B · Thirty Agents chapter list",
+        "description": "30 architectures read from the FareedKhan-dev/thirty-agents README at its pinned commit, with links to the real code files.",
+        "responses": {
+          "200": {
+            "description": "Thirty Agents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/llms.txt": {
       "get": {
         "summary": "Plain-text index for agents",

@@ -728,12 +728,12 @@ export const ComponentGrid: React.FC<{
           </a>
           . Source of this site:{' '}
           <a
-            href="https://github.com/strdst7/aimirah.me/tree/main/aimirah-mixtape"
+            href="https://github.com/strdst7/aimirah-mixtape"
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-[var(--color-accent)]"
           >
-            strdst7/aimirah.me
+            strdst7/aimirah-mixtape
           </a>
           .
         </p>

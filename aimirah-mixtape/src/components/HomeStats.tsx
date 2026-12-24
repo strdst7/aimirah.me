@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { JOBS_DATA, TRENDING_DATA, UPSTREAM } from '../data/catalog';
+import { TRENDING_DATA, UPSTREAM } from '../data/catalog';
 
 interface StatConfig {
   key: string;
@@ -94,7 +94,6 @@ export const HomeStats: React.FC<{
   // incremented on a setInterval with Math.random(), which made the site
   // advertise numbers it could not substantiate (see CONCERNS.md #9).
   const downloads = TRENDING_DATA?.globalStats?.totalDownloads ?? 0;
-  const prs = JOBS_DATA?.totalJobs ?? 0;
   const npmInstalls = TRENDING_DATA?.globalStats?.monthlyDownloads ?? 0;
 
   const items: StatConfig[] = [
@@ -104,13 +103,6 @@ export const HomeStats: React.FC<{
       base: downloads,
       title: `All-time downloads reported in the upstream snapshot of ${UPSTREAM.snapshotDate} — click to view analytics`,
       onClick: onOpenTrending,
-    },
-    {
-      key: 'prs',
-      label: 'Open Roles',
-      base: prs,
-      title: `Open roles listed in the upstream jobs board snapshot of ${UPSTREAM.snapshotDate}`,
-      href: UPSTREAM.url,
     },
     {
       key: 'npm',
