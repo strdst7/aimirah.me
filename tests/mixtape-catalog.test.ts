@@ -572,10 +572,15 @@ describe('Jobs view removed and source link points at this repo', () => {
     expect(read('data/catalog.ts')).not.toContain('JOBS_DATA');
   });
 
-  it('the site-source link names strdst7/aimirah-mixtape, not aimirah.me', () => {
+  it('every site-level GitHub link points at strdst7/aimirah-mixtape, not the upstream or aimirah.me', () => {
+    const data = read('data/catalog.ts');
+    expect(data).toContain("export const SITE_REPO = 'https://github.com/strdst7/aimirah-mixtape'");
+    // The sidebar GitHub item, the top-bar GitHub button and the footer source link all use SITE_REPO.
+    const app = read('App.tsx');
+    expect(app.match(/href=\{SITE_REPO\}/g)?.length).toBe(2);
+    expect(app).not.toContain('href={UPSTREAM.url}');
     const grid = read('components/ComponentGrid.tsx');
-    expect(grid).toContain('href="https://github.com/strdst7/aimirah-mixtape"');
-    expect(grid).toContain('strdst7/aimirah-mixtape');
+    expect(grid).toContain('href={SITE_REPO}');
     // No source file may still send people to the old monorepo path.
     const files = ['App.tsx', 'components/ComponentGrid.tsx', 'components/SecondaryViews.tsx'];
     for (const f of files) expect(read(f), f).not.toContain('aimirah.me');
