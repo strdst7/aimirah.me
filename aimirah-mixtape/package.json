@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "generate:static": "node scripts/generate-static.mjs",
+    "prebuild": "node scripts/generate-static.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/check-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

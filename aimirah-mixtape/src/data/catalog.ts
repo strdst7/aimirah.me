@@ -1,4 +1,5 @@
-import rawSnapshot from './catalogSnapshot.json';
+import rawMeta from './catalog-meta.json';
+import rawStats from './catalog-stats.json';
 import {
   CatalogItem,
   ComponentTypePlural,
@@ -6,11 +7,58 @@ import {
   JobPosting,
   MixtapeCollection,
   PluginMarketplace,
+  SavedComponentRef,
+  SkillSpectorResult,
   TrendingRankItem,
 } from '../types/catalog';
 import { TYPE_META } from '../components/Icons';
 
-export const CLI_PACKAGE = 'npx aimirah-mixtape@latest';
+/**
+ * Shell-safe upstream metadata (6 kB): provenance, full-catalogue counts and
+ * plugin list. The 2,130 rows live in /catalog-index.json and are fetched at
+ * runtime by {CatalogProvider} so the single-file bundle stays small.
+ */
+export interface CatalogMeta {
+  upstream: string;
+  license: string;
+  author: string;
+  commit: string;
+  verifiedAt: string;
+  snapshotDate: string;
+  generatedAt: string;
+  counts: Record<ComponentTypePlural | 'total' | 'plugins', number>;
+  plugins: Record<
+    string,
+    { repo: string; commit: string; path: string; license: string; author: string; stars: number; description: string }
+  >;
+}
+
+export const CATALOG_META = rawMeta as unknown as CatalogMeta;
+
+/**
+ * This site is a browser for the open-source claude-code-templates catalogue by
+ * Daniel (San) Ávila (MIT). Install commands invoke that project's published CLI.
+ * Rows are generated from the upstream git tree by scripts/build-catalog.mjs at
+ * UPSTREAM.commit (see UPSTREAM.verifiedAt).
+ */
+export const UPSTREAM = {
+  repo: CATALOG_META.upstream,
+  url: `https://github.com/${CATALOG_META.upstream}`,
+  rawBase: `https://raw.githubusercontent.com/${CATALOG_META.upstream}/${CATALOG_META.commit}/cli-tool/components`,
+  treeBase: `https://github.com/${CATALOG_META.upstream}/tree/${CATALOG_META.commit}/cli-tool/components`,
+  author: CATALOG_META.author,
+  license: CATALOG_META.license,
+  site: 'https://aitmpl.com',
+  snapshotDate: CATALOG_META.snapshotDate,
+  verifiedAt: CATALOG_META.verifiedAt,
+  verifiedCommit: CATALOG_META.commit,
+  generatedAt: CATALOG_META.generatedAt,
+} as const;
+
+/** Public URL this site is served from. Used for canonical, sitemap and machine-readable files. */
+export const SITE_URL = 'https://aimirah-mixtape.vercel.app';
+
+export const CLI_PACKAGE = 'npx claude-code-templates@latest';
 
 export const ASCII_BANNER = [
   ' █████╗ ██╗███╗   ███╗██╗██████╗  █████╗ ██╗  ██╗   ███╗   ███╗██╗██╗  ██╗████████╗ █████╗ ██████╗ ███████╗',
@@ -45,122 +93,20 @@ export function buildSingleInstallCmd(item: { typePlural: ComponentTypePlural; p
   return `${CLI_PACKAGE} ${meta.flag} ${stripExt(item.path)}`;
 }
 
-function rebrandText(text: string): string {
-  return text
-    .replace(/claude-code-templates/gi, 'aimirah-mixtape')
-    .replace(/aitmpl\.com/gi, 'aimirah.mixtape');
+/**
+ * Where the real file lives in the upstream repository. This site ships metadata
+ * only; it never invents file contents. Skills and mods are folders (path has no
+ * extension; SKILL.md / plugin.json inside), all other types are single files
+ * whose path already carries its extension.
+ */
+export function buildUpstreamUrl(typePlural: ComponentTypePlural, relPath: string): string {
+  if (typePlural === 'skills' || typePlural === 'mods') {
+    return `${UPSTREAM.treeBase}/${typePlural}/${stripExt(relPath)}`;
+  }
+  return `${UPSTREAM.rawBase}/${typePlural}/${relPath}`;
 }
 
-function synthesizeFileContent(item: {
-  name: string;
-  path: string;
-  category: string;
-  typePlural: ComponentTypePlural;
-  description: string;
-  version?: string;
-  license?: string;
-}): string {
-  const slug = stripExt(item.name);
-  const title = formatComponentTitle(item.name);
-
-  if (item.typePlural === 'mcps') {
-    return JSON.stringify(
-      {
-        mcpServers: {
-          [slug]: {
-            command: 'npx',
-            args: ['-y', `@aimirah-mcp/${slug}@latest`],
-            env: {
-              [`${slug.replace(/[^a-z0-9]/gi, '_').toUpperCase()}_API_KEY`]: '${YOUR_API_KEY}',
-              MIXTAPE_SOURCE: 'aimirah.mixtape',
-            },
-          },
-        },
-      },
-      null,
-      2
-    );
-  }
-
-  if (item.typePlural === 'hooks') {
-    return JSON.stringify(
-      {
-        hooks: {
-          PreToolUse: [
-            {
-              matcher: 'Bash|Edit|Write',
-              hooks: [
-                {
-                  type: 'command',
-                  command: `bash .claude/hooks/${slug}.sh`,
-                  timeout: 15,
-                },
-              ],
-            },
-          ],
-        },
-        _mixtapeMeta: {
-          name: item.name,
-          category: item.category,
-          description: item.description,
-          installedVia: `${CLI_PACKAGE} --hook ${stripExt(item.path)}`,
-        },
-      },
-      null,
-      2
-    );
-  }
-
-  if (item.typePlural === 'settings') {
-    return JSON.stringify(
-      {
-        permissions: {
-          allow: ['Read(*)', 'Grep(*)', 'Glob(*)', 'Bash(npm run test:*)', 'Bash(git status:*)'],
-          deny: ['Read(.env.*)', 'Bash(rm -rf:*)'],
-        },
-        env: {
-          CLAUDE_CODE_MAX_OUTPUT_TOKENS: '16384',
-          AIMIRAH_PROFILE: slug,
-        },
-        description: item.description,
-      },
-      null,
-      2
-    );
-  }
-
-  return `---
-name: ${slug}
-category: ${item.category}
-registry: aimirah.mixtape
-version: ${item.version || '1.4.0'}
-license: ${item.license || 'MIT'}
----
-
-# ${title}
-
-${item.description}
-
-## When to Invoke
-
-- Activate **${title}** whenever working inside \`${item.category}\` workflows or reviewing related pull requests.
-- Combines cleanly with other tracks in your \`aimirah.mixtape\` stack via \`${CLI_PACKAGE}\`.
-
-## Execution Protocol
-
-1. **Context Discovery**: Inspect repository structure, package manifests, and existing conventions before proposing changes.
-2. **Deterministic Verification**: Run targeted typechecks, linters, and test suites after edits to guarantee zero regressions.
-3. **Structured Output**: Summarize root causes, modified files, and follow-up recommendations in concise engineering notes.
-
-## Quick Install
-
-\`\`\`bash
-${CLI_PACKAGE} ${TYPE_META[item.typePlural].flag} ${stripExt(item.path)}
-\`\`\`
-`;
-}
-
-const ALL_TYPES: ComponentTypePlural[] = [
+export const ALL_TYPES: ComponentTypePlural[] = [
   'skills',
   'agents',
   'commands',
@@ -171,9 +117,148 @@ const ALL_TYPES: ComponentTypePlural[] = [
   'loops',
 ];
 
-const snapshot = rawSnapshot as unknown as {
+/** Slim row shape in public/catalog-index.json (empty/default fields omitted). */
+export interface CatalogIndexRow {
+  name: string;
+  path: string;
+  category: string;
+  typePlural: ComponentTypePlural;
+  description: string;
+  author?: string;
+  version?: string;
+  license?: string;
+  downloads?: number;
+  skillspector?: SkillSpectorResult;
+}
+
+export interface CatalogIndexFile {
+  generatedFrom: { commit: string; generatedAt: string };
   counts: Record<string, number>;
-  byType: Record<ComponentTypePlural, Array<Record<string, unknown>>>;
+  rows: CatalogIndexRow[];
+}
+
+export function toCatalogItem(row: CatalogIndexRow): CatalogItem {
+  return {
+    name: row.name,
+    path: row.path,
+    category: row.category || 'general',
+    type: TYPE_META[row.typePlural]?.singular ?? row.typePlural,
+    typePlural: row.typePlural,
+    // Description exactly as recorded upstream (frontmatter / JSON); empty when
+    // upstream does not provide one — this site never invents component copy.
+    description: row.description || '',
+    author: row.author && row.author !== 'aimirah' ? row.author : '',
+    version: row.version || '',
+    license: row.license || 'MIT',
+    downloads: Number(row.downloads || 0),
+    skillspector: row.skillspector,
+    upstreamUrl: buildUpstreamUrl(row.typePlural, row.path),
+  };
+}
+
+export function catalogIndexUrl(baseUrl = '/'): string {
+  return `${baseUrl.replace(/\/$/, '')}/catalog-index.json`;
+}
+
+export async function fetchCatalogIndex(baseUrl?: string): Promise<CatalogItem[]> {
+  const res = await fetch(catalogIndexUrl(baseUrl));
+  if (!res.ok) throw new Error(`catalog-index.json: HTTP ${res.status}`);
+  const data = (await res.json()) as CatalogIndexFile;
+  if (!Array.isArray(data.rows)) throw new Error('catalog-index.json: missing rows');
+  return data.rows.map(toCatalogItem);
+}
+
+export function groupByType(items: CatalogItem[]): Record<ComponentTypePlural, CatalogItem[]> {
+  const grouped = {} as Record<ComponentTypePlural, CatalogItem[]>;
+  for (const t of ALL_TYPES) grouped[t] = [];
+  for (const item of items) {
+    if (grouped[item.typePlural]) grouped[item.typePlural].push(item);
+  }
+  return grouped;
+}
+
+// Generated by build-catalog.mjs from the full upstream tree at the pinned commit.
+export const CATALOG_COUNTS: Record<ComponentTypePlural | 'plugins', number> = {
+  skills: CATALOG_META.counts.skills,
+  agents: CATALOG_META.counts.agents,
+  commands: CATALOG_META.counts.commands,
+  settings: CATALOG_META.counts.settings,
+  hooks: CATALOG_META.counts.hooks,
+  mcps: CATALOG_META.counts.mcps,
+  mods: CATALOG_META.counts.mods,
+  loops: CATALOG_META.counts.loops,
+  plugins: CATALOG_META.counts.plugins,
+};
+
+/** Total browsable catalog size. Single source of truth for every UI claim. */
+export const CATALOG_TOTAL = CATALOG_META.counts.total;
+
+/** Preformatted for copy such as "2,130 components". */
+export const CATALOG_TOTAL_LABEL = CATALOG_TOTAL.toLocaleString('en-US');
+
+/**
+ * Real plugins listed in the upstream catalogue (`cli-tool/components/plugins/<category>/<name>/source.json`).
+ * Repo, commit, licence and stars were read from GitHub for each entry on UPSTREAM.verifiedAt.
+ */
+export const PLUGIN_MARKETPLACES: PluginMarketplace[] = Object.entries(CATALOG_META.plugins).map(
+  ([name, meta]) => ({
+    id: name.replace('/', '-'),
+    name,
+    repo: `https://github.com/${meta.repo}${meta.path ? `/tree/${meta.commit}/${meta.path}` : ''}`,
+    author: meta.author || meta.repo.split('/')[0],
+    description: meta.description,
+    stars: meta.stars,
+    pluginCount: 1,
+    tags: [name.split('/')[0], meta.license].filter(Boolean),
+    installCmd: `${CLI_PACKAGE} --plugin ${name}`,
+    license: meta.license,
+    verifiedAt: UPSTREAM.verifiedAt,
+  })
+);
+
+const toRef = (c: CatalogItem | undefined): SavedComponentRef | null =>
+  c
+    ? { name: c.name, path: c.path, category: c.category, typePlural: c.typePlural }
+    : null;
+
+/** Two starter mixtapes, seeded from the loaded rows (same ids/copy as before). */
+export function buildCollections(byType: Record<ComponentTypePlural, CatalogItem[]>): MixtapeCollection[] {
+  const pick = (...items: Array<CatalogItem | undefined>) =>
+    items.map(toRef).filter((x): x is SavedComponentRef => Boolean(x));
+  return [
+    {
+      id: 'side-a-fullstack',
+      name: 'Side A · Full-Stack Shipper',
+      sideLabel: 'SIDE A · 90 MIN',
+      description: 'A starter mix: see the item list for exactly which four components it contains.',
+      accentColor: '#d57455',
+      createdAt: '2026-10-01',
+      items: pick(
+        byType.skills?.[0],
+        byType.agents?.[0],
+        byType.commands?.[0],
+        byType.mcps?.[0]
+      ),
+    },
+    {
+      id: 'side-b-secops',
+      name: 'Side B · Security & Guardrails',
+      sideLabel: 'SIDE B · 60 MIN',
+      description: 'A guardrails starter mix: see the item list for exactly which four components it contains.',
+      accentColor: '#5e6ad2',
+      createdAt: '2026-10-10',
+      items: pick(
+        byType.agents?.[1],
+        byType.hooks?.[0],
+        byType.settings?.[0],
+        byType.loops?.[0]
+      ),
+    },
+  ];
+}
+
+const stats = rawStats as unknown as {
+  snapshotDate: string;
   trending: {
     lastUpdated: string;
     globalStats: {
@@ -190,274 +275,29 @@ const snapshot = rawSnapshot as unknown as {
       dates: string[];
       series: Record<string, number[]>;
     };
-  };
+  } | null;
   jobs: {
     totalJobs: number;
     jobs: JobPosting[];
-  };
+  } | null;
 };
 
-export const CATALOG_BY_TYPE: Record<ComponentTypePlural, CatalogItem[]> = {} as Record<
-  ComponentTypePlural,
-  CatalogItem[]
->;
+export const TRENDING_DATA = stats.trending;
+export const JOBS_DATA = stats.jobs;
 
-for (const t of ALL_TYPES) {
-  const rawList = snapshot.byType?.[t] ?? [];
-  CATALOG_BY_TYPE[t] = rawList.map((raw) => {
-    const cleanDesc = rebrandText(
-      String(raw.description || `Production-ready ${TYPE_META[t].singular} configuration curated for Claude Code.`)
-    );
-    const rawContent = raw.content ? rebrandText(String(raw.content)) : undefined;
-    const itemBase = {
-      name: String(raw.name || ''),
-      path: String(raw.path || raw.name || ''),
-      category: String(raw.category || 'general'),
-      type: String(raw.type || TYPE_META[t].singular),
-      typePlural: t,
-      description: cleanDesc,
-      author: String(raw.author || 'aimirah'),
-      version: String(raw.version || '1.2.0'),
-      license: String(raw.license || 'MIT'),
-      downloads: Number(raw.downloads || 0),
-      skillspector: raw.skillspector as CatalogItem['skillspector'],
-    };
-    return {
-      ...itemBase,
-      content: rawContent || synthesizeFileContent(itemBase),
-    };
-  });
-}
-
-export const ALL_CATALOG_ITEMS: CatalogItem[] = ALL_TYPES.flatMap((t) => CATALOG_BY_TYPE[t]);
-
-// Derived from the rows actually shipped in catalogSnapshot.json, so on-page
-// counts can never drift from what the catalog can really browse/search.
-export const CATALOG_COUNTS: Record<ComponentTypePlural | 'plugins', number> = {
-  skills: CATALOG_BY_TYPE.skills.length,
-  agents: CATALOG_BY_TYPE.agents.length,
-  commands: CATALOG_BY_TYPE.commands.length,
-  settings: CATALOG_BY_TYPE.settings.length,
-  hooks: CATALOG_BY_TYPE.hooks.length,
-  mcps: CATALOG_BY_TYPE.mcps.length,
-  mods: CATALOG_BY_TYPE.mods.length,
-  loops: CATALOG_BY_TYPE.loops.length,
-  plugins: snapshot.counts?.plugins ?? 0,
-};
-
-/** Total browsable catalog size. Single source of truth for every UI claim. */
-export const CATALOG_TOTAL = ALL_TYPES.reduce(
-  (sum, t) => sum + CATALOG_BY_TYPE[t].length,
-  0
-);
-
-/** Preformatted for copy such as "350+ components". */
-export const CATALOG_TOTAL_LABEL = CATALOG_TOTAL.toLocaleString('en-US');
-
-export const PLUGIN_MARKETPLACES: PluginMarketplace[] = [
-  {
-    id: 'aimirah-core-tape',
-    name: 'aimirah/core-mixtape-plugins',
-    repo: 'https://github.com/aimirah/core-mixtape-plugins',
-    author: 'aimirah',
-    description:
-      'Flagship collection of full-stack skills, TDD agents, pre-commit safety hooks, and zero-config MCP servers curated for shipping production software.',
-    stars: 4820,
-    pluginCount: 28,
-    tags: ['featured', 'full-stack', 'agents', 'hooks'],
-    installCmd: '/plugin marketplace add aimirah/core-mixtape-plugins',
-    featured: true,
-  },
-  {
-    id: 'anthropic-official-skills',
-    name: 'anthropics/claude-code-plugins',
-    repo: 'https://github.com/anthropics/claude-code',
-    author: 'Anthropic',
-    description:
-      'Official reference skills, code review workflows, PR automation commands, and sandbox security configurations maintained for Claude Code.',
-    stars: 19400,
-    pluginCount: 16,
-    tags: ['official', 'code-review', 'security'],
-    installCmd: '/plugin marketplace add anthropics/claude-code',
-    featured: true,
-  },
-  {
-    id: 'aimirah-frontend-studio',
-    name: 'aimirah/ui-motion-cassette',
-    repo: 'https://github.com/aimirah/ui-motion-cassette',
-    author: 'aimirah',
-    description:
-      'Design systems, Tailwind v4 architecture, WCAG accessibility audits, Playwright visual regression skills, and Figma MCP bridges.',
-    stars: 2390,
-    pluginCount: 19,
-    tags: ['frontend', 'design-system', 'playwright', 'mcp'],
-    installCmd: '/plugin marketplace add aimirah/ui-motion-cassette',
-  },
-  {
-    id: 'aimirah-secops-side-b',
-    name: 'aimirah/secops-redteam-pack',
-    repo: 'https://github.com/aimirah/secops-redteam-pack',
-    author: 'aimirah',
-    description:
-      'Static secret scanning hooks, OWASP Top 10 audit agents, dependency CVE guards, and strict permission settings for enterprise repos.',
-    stars: 1875,
-    pluginCount: 14,
-    tags: ['security', 'owasp', 'guardrails'],
-    installCmd: '/plugin marketplace add aimirah/secops-redteam-pack',
-  },
-  {
-    id: 'supabase-postgres-pack',
-    name: 'supabase-community/claude-postgres-kit',
-    repo: 'https://github.com/supabase-community/claude-postgres-kit',
-    author: 'supabase-community',
-    description:
-      'RLS policy generators, query plan analyzers, zero-downtime migration slash commands, and live Postgres MCP introspection tools.',
-    stars: 3110,
-    pluginCount: 12,
-    tags: ['database', 'postgres', 'mcp', 'migrations'],
-    installCmd: '/plugin marketplace add supabase-community/claude-postgres-kit',
-  },
-  {
-    id: 'devops-kubernetes-deck',
-    name: 'cloudnative-ai/k8s-terraform-plugins',
-    repo: 'https://github.com/cloudnative-ai/k8s-terraform-plugins',
-    author: 'cloudnative-ai',
-    description:
-      'Terraform plan reviewers, Helm chart validators, GitHub Actions CI/CD incident triage agents, and OpenTelemetry log hooks.',
-    stars: 1540,
-    pluginCount: 21,
-    tags: ['devops', 'kubernetes', 'terraform', 'ci-cd'],
-    installCmd: '/plugin marketplace add cloudnative-ai/k8s-terraform-plugins',
-  },
-  {
-    id: 'python-ml-research-tape',
-    name: 'aimirah/ml-evals-mixtape',
-    repo: 'https://github.com/aimirah/ml-evals-mixtape',
-    author: 'aimirah',
-    description:
-      'PyTorch profiling skills, dataset hygiene commands, prompt evaluation loops, and Weights & Biases experiment tracking MCPs.',
-    stars: 1290,
-    pluginCount: 15,
-    tags: ['python', 'ai-engineering', 'evals', 'loops'],
-    installCmd: '/plugin marketplace add aimirah/ml-evals-mixtape',
-  },
-  {
-    id: 'rust-systems-cassette',
-    name: 'ferris-ai/cargo-claude-suite',
-    repo: 'https://github.com/ferris-ai/cargo-claude-suite',
-    author: 'ferris-ai',
-    description:
-      'Clippy zero-warning hooks, lifetime borrow-checker diagnostics, unsafe block auditors, and Criterion benchmark slash commands.',
-    stars: 1680,
-    pluginCount: 11,
-    tags: ['rust', 'systems', 'performance'],
-    installCmd: '/plugin marketplace add ferris-ai/cargo-claude-suite',
-  },
-  {
-    id: 'nextjs-vercel-stack',
-    name: 'shipfast-oss/app-router-essentials',
-    repo: 'https://github.com/shipfast-oss/app-router-essentials',
-    author: 'shipfast-oss',
-    description:
-      'React Server Components performance checks, bundle size budgets, Edge runtime guards, and Stripe webhook verification skills.',
-    stars: 2740,
-    pluginCount: 17,
-    tags: ['nextjs', 'react', 'typescript'],
-    installCmd: '/plugin marketplace add shipfast-oss/app-router-essentials',
-  },
-  {
-    id: 'monorepo-turbopack-ops',
-    name: 'buildgraph/monorepo-agents',
-    repo: 'https://github.com/buildgraph/monorepo-agents',
-    author: 'buildgraph',
-    description:
-      'Nx & Turborepo task graph optimizers, workspace boundary enforcement hooks, and automated changeset release commands.',
-    stars: 980,
-    pluginCount: 9,
-    tags: ['monorepo', 'dx', 'release'],
-    installCmd: '/plugin marketplace add buildgraph/monorepo-agents',
-  },
-  {
-    id: 'docs-api-spec-studio',
-    name: 'specfirst/openapi-docs-agents',
-    repo: 'https://github.com/specfirst/openapi-docs-agents',
-    author: 'specfirst',
-    description:
-      'OpenAPI 3.1 contract sync, `/llms.txt` generators, changelog writers, and SDK drift detection loops.',
-    stars: 1120,
-    pluginCount: 10,
-    tags: ['documentation', 'openapi', 'sdk'],
-    installCmd: '/plugin marketplace add specfirst/openapi-docs-agents',
-  },
-  {
-    id: 'mobile-swift-kotlin-deck',
-    name: 'nativecraft/mobile-agent-pack',
-    repo: 'https://github.com/nativecraft/mobile-agent-pack',
-    author: 'nativecraft',
-    description:
-      'SwiftUI & Jetpack Compose architecture skills, simulator screenshot hooks, and App Store release checklist commands.',
-    stars: 1410,
-    pluginCount: 13,
-    tags: ['ios', 'android', 'react-native'],
-    installCmd: '/plugin marketplace add nativecraft/mobile-agent-pack',
-  },
-];
-
-export const INITIAL_COLLECTIONS: MixtapeCollection[] = [
-  {
-    id: 'side-a-fullstack',
-    name: 'Side A · Full-Stack Shipper',
-    sideLabel: 'SIDE A · 90 MIN',
-    description: 'Daily driver mixtape combining top frontend skill, architect subagent, test generator, and GitHub MCP.',
-    accentColor: '#d57455',
-    createdAt: '2026-10-01',
-    items: [
-      CATALOG_BY_TYPE.skills[0],
-      CATALOG_BY_TYPE.agents[0],
-      CATALOG_BY_TYPE.commands[0],
-      CATALOG_BY_TYPE.mcps[0],
-    ]
-      .filter(Boolean)
-      .map((c) => ({
-        name: c.name,
-        path: c.path,
-        category: c.category,
-        typePlural: c.typePlural,
-      })),
-  },
-  {
-    id: 'side-b-secops',
-    name: 'Side B · Security & Guardrails',
-    sideLabel: 'SIDE B · 60 MIN',
-    description: 'Pre-tool safety hooks, code audit agent, strict permissions profile, and continuous QA loop.',
-    accentColor: '#5e6ad2',
-    createdAt: '2026-10-10',
-    items: [
-      CATALOG_BY_TYPE.agents[1],
-      CATALOG_BY_TYPE.hooks[0],
-      CATALOG_BY_TYPE.settings[0],
-      CATALOG_BY_TYPE.loops[0],
-    ]
-      .filter(Boolean)
-      .map((c) => ({
-        name: c.name,
-        path: c.path,
-        category: c.category,
-        typePlural: c.typePlural,
-      })),
-  },
-];
-
-export const TRENDING_DATA = snapshot.trending;
-export const JOBS_DATA = snapshot.jobs;
-
-export function lookupCatalogItem(nameOrPath: string, preferredType?: ComponentTypePlural): CatalogItem | undefined {
+export function lookupCatalogItem(
+  rows: CatalogItem[],
+  nameOrPath: string,
+  preferredType?: ComponentTypePlural
+): CatalogItem | undefined {
   const clean = stripExt(nameOrPath).toLowerCase();
-  const pool = preferredType ? [...CATALOG_BY_TYPE[preferredType], ...ALL_CATALOG_ITEMS] : ALL_CATALOG_ITEMS;
-  return pool.find(
-    (item) =>
-      stripExt(item.path).toLowerCase() === clean ||
-      stripExt(item.name).toLowerCase() === clean ||
-      stripExt(item.path).toLowerCase().endsWith(`/${clean}`)
-  );
+  const match = (item: CatalogItem) =>
+    stripExt(item.path).toLowerCase() === clean ||
+    stripExt(item.name).toLowerCase() === clean ||
+    stripExt(item.path).toLowerCase().endsWith(`/${clean}`);
+  if (preferredType) {
+    const preferred = rows.find((r) => r.typePlural === preferredType && match(r));
+    if (preferred) return preferred;
+  }
+  return rows.find(match);
 }

@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  UPSTREAM,
   ASCII_BANNER,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
-  INITIAL_COLLECTIONS,
+  CATALOG_TOTAL,
+  buildCollections,
 } from './data/catalog';
+import { useCatalog } from './data/CatalogContext';
 import {
   ActiveRoute,
   CartState,
@@ -33,6 +36,7 @@ import {
 } from './components/DeckWidgets';
 import { HomeStats } from './components/HomeStats';
 import { ComponentGrid } from './components/ComponentGrid';
+import { ResearchView } from './components/ResearchView';
 import { ComponentDetailView } from './components/ComponentDetailView';
 import { StackBuilderSidebar } from './components/StackBuilderSidebar';
 import { SearchModal } from './components/SearchModal';
@@ -112,14 +116,28 @@ export function App() {
     return next;
   });
 
+  const { status: catalogStatus, error: catalogError, byType, reload: reloadCatalog } = useCatalog();
+  const hadStoredCollectionsRef = useRef<boolean>(false);
   const [collections, setCollections] = useState<MixtapeCollection[]>(() => {
     const parsed = safeJsonParse(localStorage.getItem('aimirahMixtapeCollections'));
-    if (isArrayOf(parsed, isStoredCollection) && parsed.length > 0) return parsed;
+    if (isArrayOf(parsed, isStoredCollection) && parsed.length > 0) {
+      hadStoredCollectionsRef.current = true;
+      return parsed;
+    }
     if (parsed !== null) {
       console.warn('[mixtape] ignoring malformed saved collections');
     }
-    return INITIAL_COLLECTIONS;
+    return [];
   });
+
+  // Starter mixtapes are seeded from the runtime catalogue once it has loaded
+  // (their ids/copy live in buildCollections).
+  useEffect(() => {
+    if (catalogStatus !== 'ready' || hadStoredCollectionsRef.current) return;
+    if (collections.length > 0) return;
+    setCollections(buildCollections(byType));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogStatus]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -532,6 +550,30 @@ export function App() {
             );
           })}
 
+          {/* Research side */}
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'research' })}
+            title="Research Side A — real files from MixtapeTools"
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-[13px] font-mono transition-all cursor-pointer border ${
+              route.view === 'research'
+                ? 'bg-[var(--color-accent)]/14 text-[var(--color-accent)] border-[var(--color-accent)]/40 font-semibold'
+                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] border-transparent hover:border-[var(--color-border)]'
+            }`}
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M5 8h14M5 16h14M7 5l10 14M17 5L7 19" />
+            </svg>
+            {!sidebarCollapsed && (
+              <>
+                <span className="truncate">Research</span>
+                <span className="ml-auto text-[9px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 px-1.5 py-0.5 rounded">
+                  Side A
+                </span>
+              </>
+            )}
+          </button>
+
           {/* Plugins */}
           <button
             type="button"
@@ -631,10 +673,10 @@ export function App() {
           </button>
 
           <a
-            href="https://github.com/aimirah/mixtape"
+            href={UPSTREAM.url}
             target="_blank"
             rel="noopener noreferrer"
-            title="GitHub Repository"
+            title="GitHub Repository (upstream catalogue)"
             className="w-full flex items-center gap-3 px-3 py-2 rounded text-[13px] font-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -708,7 +750,7 @@ export function App() {
             {/* Right Header Controls */}
             <div className="flex items-center gap-2">
               <a
-                href="https://github.com/aimirah/mixtape"
+                href={UPSTREAM.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 py-1.5 rounded border border-[var(--color-border)] text-[12.5px] font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-1)] transition-all"
@@ -718,7 +760,7 @@ export function App() {
                 </svg>
                 <span className="hidden sm:inline">GitHub</span>
                 <span className="flex items-center gap-1 pl-2 border-l border-[var(--color-border)] text-[var(--color-text-tertiary)]">
-                  ★ 30.8k
+                  upstream
                 </span>
               </a>
 
@@ -781,7 +823,53 @@ export function App() {
         </header>
 
         {/* Active View Content */}
-        {route.view === 'browse' && (
+        {(catalogStatus !== 'ready' && route.view !== 'plugins' && route.view !== 'research') && (
+          <div className="px-5 md:px-6 py-8" role="status" aria-live="polite">
+            {catalogStatus === 'loading' ? (
+              <div className="max-w-5xl">
+                <p className="font-mono text-xs text-[var(--color-text-secondary)] mb-4">
+                  Loading {CATALOG_TOTAL.toLocaleString('en-US')} components…
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-28 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-bg)] animate-pulse"
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="max-w-xl rounded-xl border border-[var(--color-border)] bg-[var(--color-card-bg)] p-5">
+                <p className="font-mono text-sm font-bold text-[var(--color-text-primary)] mb-2">
+                  Could not load the catalogue.
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)] mb-3">
+                  {catalogError || 'The index file did not respond.'} The full machine-readable copy is always
+                  available at{' '}
+                  <a
+                    href="/catalog.json"
+                    className="underline hover:text-[var(--color-accent)]"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    /catalog.json
+                  </a>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={reloadCatalog}
+                  className="px-3 py-1.5 rounded bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-mono text-xs font-semibold cursor-pointer"
+                >
+                  Reload
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {catalogStatus === 'ready' && route.view === 'browse' && (
           <div className="flex min-h-0">
             <div className="flex-1 min-w-0">
               {/* ── TOP PLATE: engraved wordmark + instrument cluster ── */}
@@ -908,7 +996,6 @@ export function App() {
                 onToggleInCollection={handleToggleInCollection}
                 onCreateCollection={handleCreateCollection}
                 onLoadCollectionToStack={handleLoadCollectionToStack}
-                onOpenSpecModal={(k) => setSpecModal(k)}
                 onNotify={notify}
               />
             </div>
@@ -923,7 +1010,7 @@ export function App() {
           </div>
         )}
 
-        {route.view === 'detail' && (
+        {catalogStatus === 'ready' && route.view === 'detail' && (
           <ComponentDetailView
             item={route.item}
             fromType={route.fromType}
@@ -940,7 +1027,7 @@ export function App() {
           />
         )}
 
-        {route.view === 'my-mixtapes' && (
+        {catalogStatus === 'ready' && route.view === 'my-mixtapes' && (
           <MyMixtapesView
             collections={collections}
             onCreateCollection={(name) => handleCreateCollection(name)}
@@ -961,7 +1048,9 @@ export function App() {
 
         {route.view === 'plugins' && <PluginsView onNotify={notify} />}
 
-        {route.view === 'trending' && (
+        {route.view === 'research' && <ResearchView onNotify={notify} />}
+
+        {catalogStatus === 'ready' && route.view === 'trending' && (
           <TrendingView
             onSelectComponent={(item) =>
               navigate({ view: 'detail', item, fromType: item.typePlural })
@@ -1007,7 +1096,7 @@ export function App() {
                 { label: '/llms.txt', onClick: () => setSpecModal('llms') },
                 { label: '/openapi.json', onClick: () => setSpecModal('openapi') },
                 { label: 'CLI Docs', onClick: () => setSpecModal('docs') },
-                { label: 'GitHub', href: 'https://github.com/aimirah/mixtape' },
+                { label: 'GitHub (upstream)', href: UPSTREAM.url },
                 { label: 'Trending', onClick: () => navigate({ view: 'trending' }) },
               ].map((l) =>
                 l.href ? (

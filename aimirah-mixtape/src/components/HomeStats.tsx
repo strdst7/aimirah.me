@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { JOBS_DATA, TRENDING_DATA } from '../data/catalog';
+import { JOBS_DATA, TRENDING_DATA, UPSTREAM } from '../data/catalog';
 
 interface StatConfig {
   key: string;
@@ -102,27 +102,31 @@ export const HomeStats: React.FC<{
       key: 'downloads',
       label: 'Downloads',
       base: downloads,
-      title: 'All-time component downloads reported in the catalogue snapshot — click to view analytics',
+      title: `All-time downloads reported in the upstream snapshot of ${UPSTREAM.snapshotDate} — click to view analytics`,
       onClick: onOpenTrending,
     },
     {
       key: 'prs',
       label: 'Open Roles',
       base: prs,
-      title: 'Open roles listed in the aimirah.mixtape jobs board',
-      href: 'https://github.com/aimirah/mixtape',
+      title: `Open roles listed in the upstream jobs board snapshot of ${UPSTREAM.snapshotDate}`,
+      href: UPSTREAM.url,
     },
     {
       key: 'npm',
       label: 'npm Installs',
       base: npmInstalls,
-      title: 'Monthly downloads reported for the aimirah.mixtape catalogue',
+      title: `Monthly downloads reported in the upstream snapshot of ${UPSTREAM.snapshotDate}`,
       onClick: onOpenDocs,
     },
   ];
 
   return (
-    <div className="hs-root">
+    <>
+      <div className="flex justify-center mt-3.5">
+        <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
+      </div>
+      <div className="hs-root" style={{ marginTop: 6 }}>
       {items.map((stat, idx) => (
         <div className="hs-item" key={stat.key}>
           {idx > 0 && <span className="hs-divider" aria-hidden="true" />}
@@ -150,6 +154,7 @@ export const HomeStats: React.FC<{
           )}
         </div>
       ))}
-    </div>
+      </div>
+    </>
   );
 };
