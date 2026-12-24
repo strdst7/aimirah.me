@@ -581,6 +581,9 @@ describe('Jobs view removed and source link points at this repo', () => {
     expect(app).not.toContain('href={UPSTREAM.url}');
     const grid = read('components/ComponentGrid.tsx');
     expect(grid).toContain('href={SITE_REPO}');
+    // The old 'GitHub (upstream)' footer link is gone; App.tsx links to no other repo.
+    expect(app).not.toContain('GitHub (upstream)');
+    expect(app).not.toContain('UPSTREAM.url');
     // No source file may still send people to the old monorepo path.
     const files = ['App.tsx', 'components/ComponentGrid.tsx', 'components/SecondaryViews.tsx'];
     for (const f of files) expect(read(f), f).not.toContain('aimirah.me');
