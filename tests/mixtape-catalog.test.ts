@@ -621,8 +621,8 @@ describe('Crawlable page shell in index.html', () => {
   it('puts real copy in the raw HTML for crawlers and no-JS readers', () => {
     const text = visibleText(html);
     const words = text.match(/[A-Za-z0-9][A-Za-z0-9'.,/%:-]*/g) ?? [];
-    expect(words.length).toBeGreaterThanOrEqual(200);
-    for (const phrase of ['2,130', '931 skills', 'How it works', 'Research Kit', 'Thirty Agents', 'Data and provenance', 'claude-code-templates']) {
+    expect(words.length).toBeGreaterThanOrEqual(600);
+    for (const phrase of ['2,130', '931 skills', 'How it works', 'What you can browse', 'Who it is for', 'How the install command works', 'Research Kit', 'Thirty Agents', 'Data and provenance', 'Common questions', 'claude-code-templates', '.claude/skills', '.mcp.json']) {
       expect(text, phrase).toContain(phrase);
     }
     // Short sentences: no sentence runs past 30 words.
@@ -631,7 +631,7 @@ describe('Crawlable page shell in index.html', () => {
     }
   });
 
-  it('describes the page in head metadata', () => {
+    it('describes the page in head metadata', () => {
     const desc = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? '';
     expect(desc.length).toBeGreaterThanOrEqual(70);
     expect(desc.length).toBeLessThanOrEqual(180);

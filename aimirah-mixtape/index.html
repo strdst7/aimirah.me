@@ -41,7 +41,8 @@
   <p style="font-family:monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase">aimirah.mixtape</p>
   <h1>Mix 2,130 Claude Code components into one install command</h1>
   <p>aimirah.mixtape is a free index of 2,130 Claude Code components. Pick what you need. The site writes one command to install your picks.</p>
-  <p>It lists 931 skills, 423 subagents, 348 slash commands, 200 MCP servers, 66 hooks, 54 mods, 90 settings and 18 loops.</p>
+  <p>It lists 931 skills, 423 subagents, 348 slash commands, 200 MCP servers, 66 hooks, 54 mods, 90 settings, 18 loops and 17 plugin marketplaces.</p>
+  <p>Every listing links to the real file at the pinned upstream commit. This site ships metadata only. It never copies component code.</p>
   <p>Browse the index. Open a component to see what it does. Add picks to the stack and copy the command.</p>
   <p>
     <a href="/catalog.json">Browse all 2,130 components (JSON index)</a> ·
@@ -60,19 +61,77 @@
     </ul>
   </section>
   <section>
+    <h2>What you can browse</h2>
+    <p>The index groups components by the job they do in Claude Code.</p>
+    <dl>
+      <dt><strong>Skills (931)</strong></dt>
+      <dd>Instruction packs that Claude loads on demand from <code>.claude/skills</code>.</dd>
+      <dt><strong>Subagents (423)</strong></dt>
+      <dd>Focused helpers in <code>.claude/agents</code> with their own prompt and tools.</dd>
+      <dt><strong>Slash commands (348)</strong></dt>
+      <dd>Reusable prompts in <code>.claude/commands</code> that you run by typing <code>/name</code>.</dd>
+      <dt><strong>MCP servers (200)</strong></dt>
+      <dd>Model Context Protocol entries for <code>.mcp.json</code> that connect outside tools and data.</dd>
+      <dt><strong>Hooks (66)</strong></dt>
+      <dd>Scripts in <code>.claude/settings.json</code> that run on Claude Code events.</dd>
+      <dt><strong>Mods (54)</strong></dt>
+      <dd>Small add-ons that adjust how a skill behaves.</dd>
+      <dt><strong>Settings (90)</strong></dt>
+      <dd>Ready-made <code>.claude/settings.json</code> presets for permissions and tools.</dd>
+      <dt><strong>Loops (18)</strong></dt>
+      <dd>Reusable recurring prompts stored in <code>.claude/loops</code>.</dd>
+    </dl>
+    <p>17 plugin marketplaces bundle several components that install together.</p>
+  </section>
+  <section>
+    <h2>Who it is for</h2>
+    <ul>
+      <li><strong>Claude Code users</strong> who want a vetted starting point instead of writing prompts from scratch.</li>
+      <li><strong>Teams</strong> that standardise agents, commands and hooks across repositories.</li>
+      <li><strong>Tool authors</strong> who compare their work with the wider ecosystem.</li>
+      <li><strong>Researchers and readers</strong> who want numbers on the catalogue without cloning it.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>How the install command works</h2>
+    <p>Each component page shows its own command. A mixed stack joins several flags into one call. For example, to add one skill and one subagent, run this in your project:</p>
+    <pre><code>npx claude-code-templates@latest --skill &lt;skill-name&gt; --agent &lt;agent-name&gt;</code></pre>
+    <p>The CLI comes from the upstream claude-code-templates project. The command writes files into your project's <code>.claude</code> folder or <code>.mcp.json</code>. This site never runs code in your browser or on your machine. Review a component before you install it.</p>
+  </section>
+  <section>
     <h2>Side A · Research Kit</h2>
-    <p>9 research components from Scott Cunningham's MixtapeTools. This is a second way to browse the site. Each one installs the real file at its pinned commit.</p>
+    <p>Side A is a second way to browse the site. It holds 9 research components from Scott Cunningham's MixtapeTools repository.</p>
+    <p>Each item installs the real file at its pinned commit. Open the list to see all 9 components and their files.</p>
     <p><a href="/research-side.json">Open the Research Kit list (9 components)</a></p>
   </section>
   <section>
     <h2>Side B · Thirty Agents</h2>
-    <p>30 AI agent architectures by Fareed Khan. Each one was tested against a simple design. The README verdicts: 10 ahead, 13 same result, 6 trade-off and 1 behind. Every card links to the real code at commit 8e681ba.</p>
+    <p>Side B summarises 30 AI agent architectures from the FareedKhan-dev/thirty-agents course by Fareed Khan. The course builds each design in plain Python.</p>
+    <p>Each chapter was tested against a simple design. The README verdicts are 10 ahead, 13 same result, 6 trade-off and 1 behind.</p>
+    <p>Every card links to the real code at commit 8e681ba. The site never vendors the course source.</p>
     <p><a href="/thirty-agents.json">Open the Thirty Agents chapter list (30 chapters)</a></p>
   </section>
   <section>
     <h2>Data and provenance</h2>
-    <p>Rows come from the open-source davila7/claude-code-templates catalogue by Daniel (San) Ávila (MIT). The snapshot is pinned at commit 43fe0c7 and verified on 2026-12-23. Download counts come from the 2026-10-19 snapshot. This site ships metadata only. Every component links to its source file on GitHub.</p>
+    <p>Rows come from the open-source davila7/claude-code-templates catalogue by Daniel (San) Ávila (MIT). The snapshot is pinned at commit 43fe0c7 and verified on 2026-12-23.</p>
+    <p>Download counts and category totals come from the 2026-10-19 snapshot. Counts describe that snapshot, not live upstream numbers.</p>
+    <p>This site ships metadata only. Every component links to its source file on GitHub at the pinned commit. Component code and datasets keep their own licences.</p>
     <p><a href="/openapi.json">Read the JSON API contract</a> · <a href="/catalog-index.json">Download the compact component index (2,130 rows)</a></p>
+  </section>
+  <section>
+    <h2>Common questions</h2>
+    <dl>
+      <dt>Is it free?</dt>
+      <dd>Yes. The index is free and needs no account.</dd>
+      <dt>Does the site track me?</dt>
+      <dd>No. There are no analytics scripts. App state stays in your browser's local storage. See the <a href="/privacy">privacy policy</a>.</dd>
+      <dt>How fresh is the data?</dt>
+      <dd>Rows come from the pinned 2026-10-19 snapshot. Upstream may have changed since then, so check the linked file.</dd>
+      <dt>Can I install one component only?</dt>
+      <dd>Yes. Copy that component's command from its page, or build a small stack with only the picks you want.</dd>
+      <dt>Where do bugs go?</dt>
+      <dd>Report site issues through the <a href="/contact">contact page</a>. Report component bugs in the project that owns the code.</dd>
+    </dl>
   </section>
   <footer>
     <p>aimirah.mixtape is an independent index. It is not linked to Anthropic or the catalogue authors. Site code is Apache-2.0.</p>

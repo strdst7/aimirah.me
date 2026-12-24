@@ -30,7 +30,8 @@ const shell = `<!-- shell:start -->
   <p style="font-family:monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase">aimirah.mixtape</p>
   <h1>${HEADLINE}</h1>
   <p>aimirah.mixtape is a free index of ${total} Claude Code components. Pick what you need. The site writes one command to install your picks.</p>
-  <p>It lists ${n(counts.skills)} skills, ${n(counts.agents)} subagents, ${n(counts.commands)} slash commands, ${n(counts.mcps)} MCP servers, ${n(counts.hooks)} hooks, ${n(counts.mods)} mods, ${n(counts.settings)} settings and ${n(counts.loops)} loops.</p>
+  <p>It lists ${n(counts.skills)} skills, ${n(counts.agents)} subagents, ${n(counts.commands)} slash commands, ${n(counts.mcps)} MCP servers, ${n(counts.hooks)} hooks, ${n(counts.mods)} mods, ${n(counts.settings)} settings, ${n(counts.loops)} loops and ${counts.plugins} plugin marketplaces.</p>
+  <p>Every listing links to the real file at the pinned upstream commit. This site ships metadata only. It never copies component code.</p>
   <p>Browse the index. Open a component to see what it does. Add picks to the stack and copy the command.</p>
   <p>
     <a href="/catalog.json">Browse all ${total} components (JSON index)</a> ·
@@ -49,19 +50,77 @@ const shell = `<!-- shell:start -->
     </ul>
   </section>
   <section>
+    <h2>What you can browse</h2>
+    <p>The index groups components by the job they do in Claude Code.</p>
+    <dl>
+      <dt><strong>Skills (${n(counts.skills)})</strong></dt>
+      <dd>Instruction packs that Claude loads on demand from <code>.claude/skills</code>.</dd>
+      <dt><strong>Subagents (${n(counts.agents)})</strong></dt>
+      <dd>Focused helpers in <code>.claude/agents</code> with their own prompt and tools.</dd>
+      <dt><strong>Slash commands (${n(counts.commands)})</strong></dt>
+      <dd>Reusable prompts in <code>.claude/commands</code> that you run by typing <code>/name</code>.</dd>
+      <dt><strong>MCP servers (${n(counts.mcps)})</strong></dt>
+      <dd>Model Context Protocol entries for <code>.mcp.json</code> that connect outside tools and data.</dd>
+      <dt><strong>Hooks (${n(counts.hooks)})</strong></dt>
+      <dd>Scripts in <code>.claude/settings.json</code> that run on Claude Code events.</dd>
+      <dt><strong>Mods (${n(counts.mods)})</strong></dt>
+      <dd>Small add-ons that adjust how a skill behaves.</dd>
+      <dt><strong>Settings (${n(counts.settings)})</strong></dt>
+      <dd>Ready-made <code>.claude/settings.json</code> presets for permissions and tools.</dd>
+      <dt><strong>Loops (${n(counts.loops)})</strong></dt>
+      <dd>Reusable recurring prompts stored in <code>.claude/loops</code>.</dd>
+    </dl>
+    <p>${counts.plugins} plugin marketplaces bundle several components that install together.</p>
+  </section>
+  <section>
+    <h2>Who it is for</h2>
+    <ul>
+      <li><strong>Claude Code users</strong> who want a vetted starting point instead of writing prompts from scratch.</li>
+      <li><strong>Teams</strong> that standardise agents, commands and hooks across repositories.</li>
+      <li><strong>Tool authors</strong> who compare their work with the wider ecosystem.</li>
+      <li><strong>Researchers and readers</strong> who want numbers on the catalogue without cloning it.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>How the install command works</h2>
+    <p>Each component page shows its own command. A mixed stack joins several flags into one call. For example, to add one skill and one subagent, run this in your project:</p>
+    <pre><code>npx claude-code-templates@latest --skill &lt;skill-name&gt; --agent &lt;agent-name&gt;</code></pre>
+    <p>The CLI comes from the upstream claude-code-templates project. The command writes files into your project's <code>.claude</code> folder or <code>.mcp.json</code>. This site never runs code in your browser or on your machine. Review a component before you install it.</p>
+  </section>
+  <section>
     <h2>Side A · Research Kit</h2>
-    <p>${research.items.length} research components from Scott Cunningham's MixtapeTools. This is a second way to browse the site. Each one installs the real file at its pinned commit.</p>
+    <p>Side A is a second way to browse the site. It holds ${research.items.length} research components from Scott Cunningham's MixtapeTools repository.</p>
+    <p>Each item installs the real file at its pinned commit. Open the list to see all ${research.items.length} components and their files.</p>
     <p><a href="/research-side.json">Open the Research Kit list (${research.items.length} components)</a></p>
   </section>
   <section>
     <h2>Side B · Thirty Agents</h2>
-    <p>${thirty.items.length} AI agent architectures by ${thirty.meta.author}. Each one was tested against a simple design. The README verdicts: ${verdict.ahead} ahead, ${verdict['same result']} same result, ${verdict['trade-off']} trade-off and ${verdict.behind} behind. Every card links to the real code at commit ${thirty.meta.commit.slice(0, 7)}.</p>
+    <p>Side B summarises ${thirty.items.length} AI agent architectures from the ${thirty.meta.repo} course by ${thirty.meta.author}. The course builds each design in plain Python.</p>
+    <p>Each chapter was tested against a simple design. The README verdicts are ${verdict.ahead} ahead, ${verdict['same result']} same result, ${verdict['trade-off']} trade-off and ${verdict.behind} behind.</p>
+    <p>Every card links to the real code at commit ${thirty.meta.commit.slice(0, 7)}. The site never vendors the course source.</p>
     <p><a href="/thirty-agents.json">Open the Thirty Agents chapter list (${thirty.items.length} chapters)</a></p>
   </section>
   <section>
     <h2>Data and provenance</h2>
-    <p>Rows come from the open-source ${meta.upstream} catalogue by ${meta.author} (${meta.license}). The snapshot is pinned at commit ${meta.commit.slice(0, 7)} and verified on ${meta.verifiedAt}. Download counts come from the ${meta.snapshotDate} snapshot. This site ships metadata only. Every component links to its source file on GitHub.</p>
+    <p>Rows come from the open-source ${meta.upstream} catalogue by ${meta.author} (${meta.license}). The snapshot is pinned at commit ${meta.commit.slice(0, 7)} and verified on ${meta.verifiedAt}.</p>
+    <p>Download counts and category totals come from the ${meta.snapshotDate} snapshot. Counts describe that snapshot, not live upstream numbers.</p>
+    <p>This site ships metadata only. Every component links to its source file on GitHub at the pinned commit. Component code and datasets keep their own licences.</p>
     <p><a href="/openapi.json">Read the JSON API contract</a> · <a href="/catalog-index.json">Download the compact component index (${total} rows)</a></p>
+  </section>
+  <section>
+    <h2>Common questions</h2>
+    <dl>
+      <dt>Is it free?</dt>
+      <dd>Yes. The index is free and needs no account.</dd>
+      <dt>Does the site track me?</dt>
+      <dd>No. There are no analytics scripts. App state stays in your browser's local storage. See the <a href="/privacy">privacy policy</a>.</dd>
+      <dt>How fresh is the data?</dt>
+      <dd>Rows come from the pinned ${meta.snapshotDate} snapshot. Upstream may have changed since then, so check the linked file.</dd>
+      <dt>Can I install one component only?</dt>
+      <dd>Yes. Copy that component's command from its page, or build a small stack with only the picks you want.</dd>
+      <dt>Where do bugs go?</dt>
+      <dd>Report site issues through the <a href="/contact">contact page</a>. Report component bugs in the project that owns the code.</dd>
+    </dl>
   </section>
   <footer>
     <p>aimirah.mixtape is an independent index. It is not linked to Anthropic or the catalogue authors. Site code is Apache-2.0.</p>
