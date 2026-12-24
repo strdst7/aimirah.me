@@ -721,3 +721,26 @@ describe('Trust signals and security headers', () => {
     expect(cfg.headers.some((h) => h.source === '/assets/(.*)' && h.headers.some((x) => x.key === 'Cache-Control' && x.value.includes('immutable')))).toBe(true);
   });
 });
+
+describe('Skip-to-content link', () => {
+  it('is the first focusable element in the raw HTML shell and targets main', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    expect(html).toContain('<a class="skip-link" href="#main-content">Skip to main content</a>');
+    expect(html).toContain('<main id="main-content"');
+    const firstAnchor = html.match(/<a\b[^>]*href="([^"]+)"/);
+    expect(firstAnchor?.[1]).toBe('#main-content');
+    // skip link comes before the header and the first heading
+    expect(html.indexOf('href="#main-content"')).toBeLessThan(html.indexOf('<h1'));
+  });
+
+  it('is rendered by the app and revealed by keyboard focus styles', () => {
+    const app = readFileSync(join(srcDir, 'App.tsx'), 'utf8');
+    expect(app).toContain('<a className="skip-link" href="#main-content">Skip to main content</a>');
+    expect(app).toContain('id="main-content"');
+    const css = readFileSync(join(srcDir, 'index.css'), 'utf8');
+    expect(css).toMatch(/\.skip-link\s*\{[^}]*position:\s*fixed/s);
+    expect(css).toMatch(/\.skip-link:focus[^{]*\{[^}]*transform:\s*none/s);
+    expect(css).toMatch(/\.skip-link:focus[^{]*\{[^}]*opacity:\s*1/s);
+    expect(css).not.toMatch(/\.skip-link\s*\{[^}]*display:\s*none/s);
+  });
+});
