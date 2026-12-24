@@ -737,7 +737,9 @@ export const ComponentGrid: React.FC<{
           >
             {SITE_REPO_LABEL}
           </a>
-          .
+          . <a className="underline hover:text-[var(--color-accent)]" href="/privacy">Privacy policy</a>,{' '}
+          <a className="underline hover:text-[var(--color-accent)]" href="/terms">Terms of use</a> and{' '}
+          <a className="underline hover:text-[var(--color-accent)]" href="/contact">Contact</a>.
         </p>
       </section>
     </div>
