@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "generate:static": "node scripts/generate-static.mjs",
-    "prebuild": "node scripts/generate-static.mjs",
+    "generate:shell": "node scripts/prerender-shell.mjs",
+    "prebuild": "node scripts/generate-static.mjs && node scripts/prerender-shell.mjs",
     "build": "tsc --noEmit && vite build && node scripts/check-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"

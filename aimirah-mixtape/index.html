@@ -6,7 +6,7 @@
     <title>aimirah.mixtape — 2,130+ Agents, Commands, Skills &amp; MCP Integrations</title>
     <meta
       name="description"
-      content="aimirah.mixtape: browse 2,130 Claude Code components — AI agents, slash commands, skills, MCP presets, hooks, mods and settings — from the open-source claude-code-templates catalogue, installed with its upstream CLI."
+      content="Browse 2,130 Claude Code components — skills, subagents, slash commands, MCP servers, hooks and mods. Mix your own stack into one install command."
     />
     <link rel="canonical" href="https://aimirah-mixtape.vercel.app/" />
     <meta property="og:type" content="website" />
@@ -35,7 +35,51 @@
     </script>
   </head>
   <body class="bg-[var(--color-surface-0)] text-[var(--color-text-primary)] antialiased transition-colors duration-200 overflow-x-hidden">
-    <div id="root"></div>
+    <div id="root">
+      <!-- shell:start -->
+<header style="max-width:72rem;margin:0 auto;padding:2.5rem 1.25rem 0">
+  <p style="font-family:monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase">aimirah.mixtape</p>
+  <h1>Mix 2,130 Claude Code components into one install command</h1>
+  <p>aimirah.mixtape is a free index of 2,130 Claude Code components. Pick what you need. The site writes one command to install your picks.</p>
+  <p>It lists 931 skills, 423 subagents, 348 slash commands, 200 MCP servers, 66 hooks, 54 mods, 90 settings and 18 loops.</p>
+  <p>Browse the index. Open a component to see what it does. Add picks to the stack and copy the command.</p>
+  <p>
+    <a href="/catalog.json">Browse all 2,130 components (JSON index)</a> ·
+    <a href="/llms.txt">Read the plain-text index for AI agents</a> ·
+    <a href="https://github.com/strdst7/aimirah-mixtape">View the source on GitHub</a>
+  </p>
+</header>
+<main style="max-width:72rem;margin:0 auto;padding:0 1.25rem 2.5rem">
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Browse.</strong> Filter by type, category or search term.</li>
+      <li><strong>Mix.</strong> Add picks to the stack and see the command.</li>
+      <li><strong>Install.</strong> Run the command with the official CLI.</li>
+      <li><strong>Save.</strong> Keep mixtapes in local storage and load them later.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Side A · Research Kit</h2>
+    <p>9 research components from Scott Cunningham's MixtapeTools. This is a second way to browse the site. Each one installs the real file at its pinned commit.</p>
+    <p><a href="/research-side.json">Open the Research Kit list (9 components)</a></p>
+  </section>
+  <section>
+    <h2>Side B · Thirty Agents</h2>
+    <p>30 AI agent architectures by Fareed Khan. Each one was tested against a simple design. The README verdicts: 10 ahead, 13 same result, 6 trade-off and 1 behind. Every card links to the real code at commit 8e681ba.</p>
+    <p><a href="/thirty-agents.json">Open the Thirty Agents chapter list (30 chapters)</a></p>
+  </section>
+  <section>
+    <h2>Data and provenance</h2>
+    <p>Rows come from the open-source davila7/claude-code-templates catalogue by Daniel (San) Ávila (MIT). The snapshot is pinned at commit 43fe0c7 and verified on 2026-12-23. Download counts come from the 2026-10-19 snapshot. This site ships metadata only. Every component links to its source file on GitHub.</p>
+    <p><a href="/openapi.json">Read the JSON API contract</a> · <a href="/catalog-index.json">Download the compact component index (2,130 rows)</a></p>
+  </section>
+  <footer>
+    <p>aimirah.mixtape is an independent index. It is not linked to Anthropic or the catalogue authors. Site code is Apache-2.0.</p>
+  </footer>
+</main>
+<!-- shell:end -->
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

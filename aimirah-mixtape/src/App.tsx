@@ -904,8 +904,7 @@ export function App() {
                       <h1 className="max-w-2xl">
                         <span className="block text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
                           <span className="sr-only">aimirah.mixtape: </span>
-                          Ready-to-use configurations &amp; agent mixtapes for your Claude Code
-                          projects — dub a stack, print one command, record it into your repo.
+                          Mix {CATALOG_TOTAL_LABEL} Claude Code components into one install command.
                         </span>
                       </h1>
 
