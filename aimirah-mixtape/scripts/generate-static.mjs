@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates the static machine-readable files served next to the app:
 //   public/catalog.json, public/catalog-index.json, public/research-side.json,
+//   public/thirty-agents.json,
 //   public/llms.txt, public/openapi.json, public/robots.txt, public/sitemap.xml
 // Everything is derived from the same snapshot + verified upstream manifest the
 // UI uses, so the files can never disagree with what the page shows.
@@ -14,6 +15,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogData = JSON.parse(readFileSync(resolve(root, 'src/data/catalog-data.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/data/upstream-manifest.json'), 'utf8'));
 const research = JSON.parse(readFileSync(resolve(root, 'src/data/researchSide.json'), 'utf8'));
+const thirtyAgents = JSON.parse(readFileSync(resolve(root, 'src/data/thirtyAgents.json'), 'utf8'));
 
 export const SITE_URL = 'https://aimirah-mixtape.vercel.app';
 const CLI = 'npx claude-code-templates@latest';
@@ -114,6 +116,7 @@ out(
 );
 
 out('research-side.json', JSON.stringify(research, null, 0) + '\n');
+out('thirty-agents.json', JSON.stringify(thirtyAgents, null, 0) + '\n');
 
 out(
   'catalog.json',
@@ -147,12 +150,36 @@ out(
           files: i.files.map((f) => ({ path: f.path, bytes: f.bytes, url: f.url })),
         })),
       },
+      thirtyAgents: {
+        repo: thirtyAgents.meta.repo,
+        commit: thirtyAgents.meta.commit,
+        author: thirtyAgents.meta.author,
+        license: thirtyAgents.meta.license,
+        readmeUrl: thirtyAgents.meta.readmeUrl,
+        items: thirtyAgents.items.map((i) => ({
+          n: i.n,
+          title: i.title,
+          part: i.part,
+          verdictKind: i.verdictKind,
+          summary: i.summary,
+          codeUrl: i.codeUrl,
+          runPath: i.runPath,
+          data: i.data,
+        })),
+      },
     },
     null,
     0
   ) + '\n'
 );
 
+const VERDICT_TALLY = (data) => {
+  const tally = {};
+  for (const i of data.items) tally[i.verdictKind] = (tally[i.verdictKind] ?? 0) + 1;
+  return Object.entries(tally)
+    .map(([k, v]) => `${v} ${k}`)
+    .join(', ');
+};
 const counts = TYPES.map((t) => `- ${t}: ${items.filter((i) => i.type === t).length} (${FLAGS[t]})`).join('\n');
 out(
   'llms.txt',
@@ -185,13 +212,20 @@ by ${research.meta.author} — ${research.meta.license}.
 ${research.items.map((i) => `- ${i.command} (${i.kind}) — ${i.tagline} [${i.files.map((f) => f.path).join(', ')}]`).join('\n')}
 Included in ${SITE_URL}/catalog.json under "researchSide" (paths and install commands; the file text is displayed on the site).
 
+## Side B · Thirty Agents (${thirtyAgents.items.length} architectures)
+Course by ${thirtyAgents.meta.author} — ${thirtyAgents.meta.license}.
+Chapters read from the README of ${thirtyAgents.meta.repo}@${thirtyAgents.meta.commit.slice(0, 7)}
+(${VERDICT_TALLY(thirtyAgents)}). Each entry links to the real code; the course files are not hosted here.
+${thirtyAgents.items.map((i) => `- ${i.n}. ${i.title} (${i.verdictKind}) — ${i.codeUrl}`).join('\n')}
+Served as ${SITE_URL}/thirty-agents.json and under "thirtyAgents" in ${SITE_URL}/catalog.json.
+
 ## Upstream project
 - Repository: https://github.com/${manifest.upstream}
 - CLI package: https://www.npmjs.com/package/claude-code-templates
 - Site: https://aitmpl.com
 
 ## This site
-- Source: https://github.com/strdst7/aimirah.me/tree/main/aimirah-mixtape
+- Source: https://github.com/strdst7/aimirah-mixtape
 `
 );
 
@@ -212,6 +246,14 @@ out(
             summary: 'All browsable components and plugins',
             description: 'Metadata plus upstreamUrl and installCommand for each component.',
             responses: { '200': { description: 'Catalog', content: { 'application/json': { schema: { type: 'object' } } } } },
+          },
+        },
+        '/thirty-agents.json': {
+          get: {
+            summary: 'Side B · Thirty Agents chapter list',
+            description:
+              '30 architectures read from the FareedKhan-dev/thirty-agents README at its pinned commit, with links to the real code files.',
+            responses: { '200': { description: 'Thirty Agents', content: { 'application/json': { schema: { type: 'object' } } } } },
           },
         },
         '/llms.txt': {
@@ -248,4 +290,4 @@ out(
 `
 );
 
-console.log(`generate-static: wrote catalog.json (${items.length} components, ${plugins.length} plugins), catalog-index.json (${indexRows.length} rows), research-side.json, llms.txt, openapi.json, robots.txt, sitemap.xml`);
+console.log(`generate-static: wrote catalog.json (${items.length} components, ${plugins.length} plugins), catalog-index.json (${indexRows.length} rows), research-side.json, thirty-agents.json, llms.txt, openapi.json, robots.txt, sitemap.xml`);

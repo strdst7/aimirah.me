@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 
 import {
@@ -408,5 +410,174 @@ describe('Research side ships real MixtapeTools files, not descriptions of them'
     expect(catalog.researchSide.commit).toBe(research.meta.commit);
     expect(catalog.researchSide.items.length).toBe(research.items.length);
     expect(readFileSync(join(publicDir, 'llms.txt'), 'utf8')).toContain('Side A · Research Kit');
+  });
+});
+
+describe('Side B · Thirty Agents', () => {
+  interface ThirtyChapter {
+    n: number;
+    title: string;
+    part: string;
+    summary: string;
+    simplest: string;
+    result: string;
+    verdictKind: string;
+    verdictNote: string;
+    codeName: string;
+    codePath: string;
+    codeUrl: string;
+    runPath: string | null;
+    runNote: string | null;
+    data: string | null;
+    spent: string | null;
+    figure: string | null;
+    figureUrl: string | null;
+  }
+  interface ThirtyFile {
+    meta: {
+      repo: string;
+      url: string;
+      commit: string;
+      author: string;
+      license: string;
+      readmeBlob: string;
+      readmeUrl: string;
+      builtAt: string;
+      note: string;
+      atGlance: Record<string, string>;
+    };
+    items: ThirtyChapter[];
+  }
+
+  const COMMIT = '8e681bacb117101d347eee69de1596be0e5c2b76';
+  const BLOB_BASE = `https://github.com/FareedKhan-dev/thirty-agents/blob/${COMMIT}`;
+  const thirty = JSON.parse(
+    readFileSync(join(root, 'src/data/thirtyAgents.json'), 'utf8')
+  ) as ThirtyFile;
+
+  it('holds the 30 chapters in order from the pinned README commit', () => {
+    expect(thirty.items.length).toBe(30);
+    expect(thirty.items.map((i) => i.n)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(thirty.meta.repo).toBe('FareedKhan-dev/thirty-agents');
+    expect(thirty.meta.commit).toBe(COMMIT);
+    expect(thirty.meta.readmeUrl).toBe(`${BLOB_BASE}/README.md`);
+    expect(thirty.meta.license).toContain('MIT');
+    expect(thirty.meta.author).toBe('Fareed Khan');
+    for (const item of thirty.items) {
+      expect(item.title.length, `chapter ${item.n}`).toBeGreaterThan(3);
+      expect(item.part, `chapter ${item.n}`).toMatch(/^Part [A-Z] · /);
+      expect(item.summary.length, `chapter ${item.n}`).toBeGreaterThan(20);
+      expect(item.simplest.length, `chapter ${item.n}`).toBeGreaterThan(3);
+      expect(item.result.length, `chapter ${item.n}`).toBeGreaterThan(3);
+      expect(item.verdictNote.length, `chapter ${item.n}`).toBeGreaterThan(10);
+      expect(item.data, `chapter ${item.n}`).toBeTruthy();
+      expect(item.spent, `chapter ${item.n}`).toMatch(/\$/);
+    }
+  });
+
+  it('reproduces the README verdict tally and invents no verdicts', () => {
+    const tally: Record<string, number> = {};
+    for (const item of thirty.items) tally[item.verdictKind] = (tally[item.verdictKind] ?? 0) + 1;
+    // README "At a glance" table: 10 ahead, 13 same result, 6 trade-off, 1 behind.
+    expect(tally).toEqual({ ahead: 10, 'same result': 13, 'trade-off': 6, behind: 1 });
+    for (const item of thirty.items) {
+      expect(['ahead', 'same result', 'trade-off', 'behind']).toContain(item.verdictKind);
+    }
+  });
+
+  it('links every chapter to the real file at the pinned commit, never to a copy on this site', () => {
+    for (const item of thirty.items) {
+      expect(item.codePath, `chapter ${item.n}`).toMatch(/^agents30\/agents\/a\d\d_[a-z0-9_]+\.py$/);
+      expect(item.codeUrl).toBe(`${BLOB_BASE}/${item.codePath}`);
+      expect(item.codeName).toBe(item.codePath.split('/').pop());
+      if (item.runPath) {
+        expect(item.runPath, `chapter ${item.n}`).toMatch(/^scripts\/run_ch\d\d\.py$/);
+      } else {
+        expect(item.runNote, `chapter ${item.n}`).toBeTruthy();
+      }
+      if (item.figure) {
+        expect(item.figureUrl).toBe(`${BLOB_BASE}/${item.figure}`);
+      }
+      expect(item.codeUrl.includes('aimirah')).toBe(false);
+    }
+  });
+
+  it('ships the same data as /thirty-agents.json and embeds no course source text', () => {
+    expect(JSON.parse(readFileSync(join(publicDir, 'thirty-agents.json'), 'utf8'))).toEqual(thirty);
+    // The dataset carries README metadata only; no Python source is inlined.
+    const raw = readFileSync(join(root, 'src/data/thirtyAgents.json'), 'utf8');
+    expect(raw).not.toMatch(/\bimport (os|sys|json|asyncio)\b/);
+    expect(raw).not.toContain('def main(');
+  });
+
+  it('exposes Side B in catalog.json, llms.txt and openapi.json, and routes it in the app', () => {
+    const catalog = JSON.parse(readFileSync(join(publicDir, 'catalog.json'), 'utf8'));
+    expect(catalog.thirtyAgents.repo).toBe(thirty.meta.repo);
+    expect(catalog.thirtyAgents.commit).toBe(COMMIT);
+    expect(catalog.thirtyAgents.items.length).toBe(30);
+    expect(catalog.thirtyAgents.items[0].codeUrl).toBe(thirty.items[0].codeUrl);
+
+    const llms = readFileSync(join(publicDir, 'llms.txt'), 'utf8');
+    expect(llms).toContain('Side B · Thirty Agents (30 architectures)');
+    expect(llms).toContain('FareedKhan-dev/thirty-agents@8e681ba');
+
+    const openapi = JSON.parse(readFileSync(join(publicDir, 'openapi.json'), 'utf8'));
+    expect(Object.keys(openapi.paths)).toContain('/thirty-agents.json');
+
+    const app = readFileSync(join(srcDir, 'App.tsx'), 'utf8');
+    expect(app).toContain("route.view === 'agents30' && <ThirtyAgentsView");
+    expect(app).toContain("route.view !== 'agents30'");
+    expect(readFileSync(join(srcDir, 'types/catalog.ts'), 'utf8')).toContain("| { view: 'agents30' }");
+    expect(readFileSync(join(srcDir, 'components/ThirtyAgentsView.tsx'), 'utf8')).toContain(
+      "fetch('/thirty-agents.json')"
+    );
+  });
+
+  it('the generator refuses to build from a README that drifted from the pinned blob', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'thirty-agents-'));
+    try {
+      const drifted = join(dir, 'README.md');
+      writeFileSync(drifted, readFileSync(join(root, 'scripts/build-thirty-agents.mjs'), 'utf8'));
+      let failed = false;
+      try {
+        execFileSync(process.execPath, [join(root, 'scripts/build-thirty-agents.mjs')], {
+          cwd: root,
+          env: { ...process.env, THIRTY_AGENTS_README: drifted },
+          stdio: 'pipe',
+        });
+      } catch {
+        failed = true;
+      }
+      expect(failed).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('Jobs view removed and source link points at this repo', () => {
+  const read = (rel: string) => readFileSync(join(srcDir, rel), 'utf8');
+
+  it('nothing routes to or renders a jobs view', () => {
+    const app = read('App.tsx');
+    expect(app).not.toContain("view: 'jobs'");
+    expect(app).not.toContain('JobsView');
+    expect(app).not.toContain('JobsSidebar');
+    expect(app).not.toContain('selectedJob');
+    expect(read('types/catalog.ts')).not.toContain("view: 'jobs'");
+    expect(read('components/SecondaryViews.tsx')).not.toContain('JobsView');
+    expect(read('components/SecondaryViews.tsx')).not.toContain('JobsSidebar');
+    expect(read('components/HomeStats.tsx')).not.toContain('Open Roles');
+    expect(read('components/HomeStats.tsx')).not.toContain('JOBS_DATA');
+    expect(read('data/catalog.ts')).not.toContain('JOBS_DATA');
+  });
+
+  it('the site-source link names strdst7/aimirah-mixtape, not aimirah.me', () => {
+    const grid = read('components/ComponentGrid.tsx');
+    expect(grid).toContain('href="https://github.com/strdst7/aimirah-mixtape"');
+    expect(grid).toContain('strdst7/aimirah-mixtape');
+    // No source file may still send people to the old monorepo path.
+    const files = ['App.tsx', 'components/ComponentGrid.tsx', 'components/SecondaryViews.tsx'];
+    for (const f of files) expect(read(f), f).not.toContain('aimirah.me');
   });
 });

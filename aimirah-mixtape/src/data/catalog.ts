@@ -4,7 +4,6 @@ import {
   CatalogItem,
   ComponentTypePlural,
   CountryStat,
-  JobPosting,
   MixtapeCollection,
   PluginMarketplace,
   SavedComponentRef,
@@ -276,14 +275,9 @@ const stats = rawStats as unknown as {
       series: Record<string, number[]>;
     };
   } | null;
-  jobs: {
-    totalJobs: number;
-    jobs: JobPosting[];
-  } | null;
 };
 
 export const TRENDING_DATA = stats.trending;
-export const JOBS_DATA = stats.jobs;
 
 export function lookupCatalogItem(
   rows: CatalogItem[],
