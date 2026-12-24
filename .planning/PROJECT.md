@@ -28,6 +28,7 @@ Visitors can open each live standalone project from the aimirah.me project direc
 - ✓ Visitors can open MI4Inc. Motion Study, kdmirah Studio, and PASAR.DATA from the primary site's standalone-project directory — v1.0.
 - ✓ Each project link uses its checked live URL and works on keyboard and mobile — v1.0.
 - ✓ The non-resolving `https://aimirah.mixtape/` is not presented as a live destination — v1.0.
+- ✓ Visitors can open aimirah.mixtape from the same directory at its live URL `https://aimirah-mixtape.vercel.app/` — LINK-06, 2026-12-22.
 
 ### Active
 
@@ -41,7 +42,6 @@ Visitors can open each live standalone project from the aimirah.me project direc
 
 ## Next Milestone Goals
 
-- `LINK-06`: add the aimirah-mixtape link once its public destination resolves and returns a successful page.
 - Address page-wide horizontal overflow (~28px at a 320px viewport) outside the project directory.
 - Work the five stabilization todos in `.planning/todos/pending/`: component/E2E coverage, per-site OG images, shared scroll/preloader/cursor primitives, index keys + repeated inline styles, and splitting oversized JSON bundles.
 - Define fresh requirements via `/gsd-new-milestone` (questioning → research → requirements → roadmap).
@@ -51,7 +51,7 @@ Visitors can open each live standalone project from the aimirah.me project direc
 - Repository: `https://github.com/strdst7/aimirah.me`.
 - Local checkout: `/Users/vstrdvst/aimirah.me-recovered` on `main`.
 - The standalone-project section lives in `clone-reframed-online-website/src/components/IndexSection.tsx`, with link data in `clone-reframed-online-website/src/lib/links.ts`. This is the single source/renderer for project links.
-- Live URL checks: `https://mi4inc.com` returns HTTP 200 and redirects to `https://www.mi4inc.com/`; `https://kdmirah-studio.vercel.app/` and `https://pasarapi-mini-bounty-announcement.vercel.app/` return HTTP 200. `https://aimirah.mixtape/` does not resolve.
+- Live URL checks: `https://mi4inc.com` returns HTTP 200 and redirects to `https://www.mi4inc.com/`; `https://kdmirah-studio.vercel.app/` and `https://pasarapi-mini-bounty-announcement.vercel.app/` return HTTP 200. `https://aimirah-mixtape.vercel.app/` returns HTTP 200 (checked 2026-12-22, together with `/llms.txt`, `/catalog.json`, `/openapi.json`, `/robots.txt`); the old `https://aimirah.mixtape/` domain still does not resolve and is not used.
 - `.planning/codebase/` maps the older `fix/dependency-alerts` checkout; its source baseline predates current remote `main`.
 
 ## Constraints
@@ -66,8 +66,9 @@ Visitors can open each live standalone project from the aimirah.me project direc
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Link three reachable projects first | They have working public destinations | ✓ Good — shipped v1.0 |
-| Defer mixtape link | Its listed domain does not resolve | — Pending — `LINK-06` remains v2 |
+| Defer mixtape link | Its listed domain does not resolve | ✓ Resolved 2026-12-22 — the mixtape site moved to `aimirah-mixtape.vercel.app` and LINK-06 added it as record 04 |
 | Reuse the link directory on `main` | Avoid duplicate UI or link sources | ✓ Good — reused `IndexSection.tsx` and `links.ts` |
+| Add mixtape as record 04, not a second directory | Same single source and renderer; LINK-06 was already scoped as a link addition | ✓ Good — `STANDALONE_PROJECTS` now holds four records |
 | Preserve both histories with a non-forced merge | Do not discard either branch | ✓ Good — both branch tips are ancestors |
 | Skip domain research | Scoped link fix on an existing site | ✓ Good — no research needed |
 
@@ -75,5 +76,7 @@ Visitors can open each live standalone project from the aimirah.me project direc
 
 Review requirements, core value, context, and decisions after each phase and milestone. Move shipped and checked active requirements to Validated. Record changed scope under Out of Scope with a reason.
 
+- 2026-12-22: `LINK-06` validated. After PR #94 deployed the honest mixtape site (upstream CLI, verified manifest, real Research Side A), `https://aimirah-mixtape.vercel.app/` returned HTTP 200, so the mixtape link was added as `STANDALONE_PROJECTS` record 04 and the rendered test now expects four records.
+
 ---
-*Last updated: 2026-12-05 after v1.0 milestone*
+*Last updated: 2026-12-22 after LINK-06*
