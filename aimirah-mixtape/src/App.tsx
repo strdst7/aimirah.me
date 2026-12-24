@@ -379,6 +379,7 @@ export function App() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--color-surface-0)] text-[var(--color-text-primary)]">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
         <div
@@ -711,6 +712,7 @@ export function App() {
 
       {/* Main Content Container */}
       <main
+        id="main-content"
         ref={mainScrollRef}
         className={`flex-1 min-w-0 overflow-y-auto bg-[var(--color-surface-0)] transition-all duration-300 ${
           sidebarCollapsed ? 'md:ml-[68px]' : 'md:ml-[220px]'

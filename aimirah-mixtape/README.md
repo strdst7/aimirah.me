@@ -102,6 +102,7 @@ snapshot data in the UI.
 - `public/llms.txt` — plain-text index for agents
 - `public/openapi.json` — contract for the two files above
 - `public/thirty-agents.json` — Side B · Thirty Agents chapter list
+- `src/index.css` `.skip-link` — keyboard skip-to-content link (first focusable element, revealed on `:focus`/`:focus-visible`), targeting `#main-content` on `<main>` in both the shell and the app
 - `index.html` crawlable shell — `node scripts/prerender-shell.mjs` (`npm run generate:shell`) writes a plain-HTML header, H1 and sections between the `<!-- shell:start -->` / `<!-- shell:end -->` markers inside `<div id="root">`. The app bundle is client-rendered, so the shell gives crawlers real copy; React's `createRoot()` replaces it on mount. The copy (~740 words: how it works, what you can browse, who it is for, an install command example, Side A, Side B, provenance and common questions) is generated from `catalog-meta.json`, `researchSide.json` and `thirtyAgents.json`, so counts cannot drift.
 - `public/privacy.html`, `public/terms.html`, `public/contact.html` — standalone trust pages (clean URLs `/privacy`, `/terms`, `/contact` via `vercel.json`), linked from the shell footer and the app footer; contact channel is the public GitHub issue tracker
 - `public/robots.txt`, `public/sitemap.xml` — pointing at the Vercel deployment (the sitemap lists the three trust pages)

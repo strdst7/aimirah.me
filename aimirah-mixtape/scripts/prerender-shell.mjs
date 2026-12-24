@@ -26,6 +26,7 @@ const [major, minor] = meta.upstream.split('/');
 export const HEADLINE = `Mix ${total} Claude Code components into one install command`;
 
 const shell = `<!-- shell:start -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header style="max-width:72rem;margin:0 auto;padding:2.5rem 1.25rem 0">
   <p style="font-family:monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase">aimirah.mixtape</p>
   <h1>${HEADLINE}</h1>
@@ -39,7 +40,7 @@ const shell = `<!-- shell:start -->
     <a href="https://github.com/strdst7/aimirah-mixtape">View the source on GitHub</a>
   </p>
 </header>
-<main style="max-width:72rem;margin:0 auto;padding:0 1.25rem 2.5rem">
+<main id="main-content" style="max-width:72rem;margin:0 auto;padding:0 1.25rem 2.5rem">
   <section>
     <h2>How it works</h2>
     <ul>
