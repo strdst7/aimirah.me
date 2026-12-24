@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   SITE_REPO,
   SITE_REPO_LABEL,
-  UPSTREAM,
   ASCII_BANNER,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
@@ -1085,32 +1084,18 @@ export function App() {
                 { label: '/llms.txt', onClick: () => setSpecModal('llms') },
                 { label: '/openapi.json', onClick: () => setSpecModal('openapi') },
                 { label: 'CLI Docs', onClick: () => setSpecModal('docs') },
-                { label: 'GitHub (upstream)', href: UPSTREAM.url },
                 { label: 'Trending', onClick: () => navigate({ view: 'trending' }) },
-              ].map((l) =>
-                l.href ? (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="legend legend-link"
-                    style={{ fontSize: 9 }}
-                  >
-                    {l.label} ↗
-                  </a>
-                ) : (
-                  <button
-                    key={l.label}
-                    type="button"
-                    onClick={l.onClick}
-                    className="legend legend-link cursor-pointer"
-                    style={{ fontSize: 9 }}
-                  >
-                    {l.label}
-                  </button>
-                )
-              )}
+              ].map((l) => (
+                <button
+                  key={l.label}
+                  type="button"
+                  onClick={l.onClick}
+                  className="legend legend-link cursor-pointer"
+                  style={{ fontSize: 9 }}
+                >
+                  {l.label}
+                </button>
+              ))}
             </div>
 
             {/* The maker's badge */}
