@@ -1,5 +1,5 @@
-import rawSnapshot from './catalogSnapshot.json';
-import rawManifest from './upstream-manifest.json';
+import rawMeta from './catalog-meta.json';
+import rawStats from './catalog-stats.json';
 import {
   CatalogItem,
   ComponentTypePlural,
@@ -7,29 +7,52 @@ import {
   JobPosting,
   MixtapeCollection,
   PluginMarketplace,
+  SavedComponentRef,
+  SkillSpectorResult,
   TrendingRankItem,
-  UpstreamManifest,
 } from '../types/catalog';
 import { TYPE_META } from '../components/Icons';
 
-export const UPSTREAM_MANIFEST = rawManifest as unknown as UpstreamManifest;
+/**
+ * Shell-safe upstream metadata (6 kB): provenance, full-catalogue counts and
+ * plugin list. The 2,130 rows live in /catalog-index.json and are fetched at
+ * runtime by {CatalogProvider} so the single-file bundle stays small.
+ */
+export interface CatalogMeta {
+  upstream: string;
+  license: string;
+  author: string;
+  commit: string;
+  verifiedAt: string;
+  snapshotDate: string;
+  generatedAt: string;
+  counts: Record<ComponentTypePlural | 'total' | 'plugins', number>;
+  plugins: Record<
+    string,
+    { repo: string; commit: string; path: string; license: string; author: string; stars: number; description: string }
+  >;
+}
+
+export const CATALOG_META = rawMeta as unknown as CatalogMeta;
 
 /**
  * This site is a browser for the open-source claude-code-templates catalogue by
  * Daniel (San) Ávila (MIT). Install commands invoke that project's published CLI.
- * Every component path below was checked against UPSTREAM.commit on 2026-12-22.
+ * Rows are generated from the upstream git tree by scripts/build-catalog.mjs at
+ * UPSTREAM.commit (see UPSTREAM.verifiedAt).
  */
 export const UPSTREAM = {
-  repo: UPSTREAM_MANIFEST.upstream,
-  url: `https://github.com/${UPSTREAM_MANIFEST.upstream}`,
-  rawBase: `https://raw.githubusercontent.com/${UPSTREAM_MANIFEST.upstream}/${UPSTREAM_MANIFEST.commit}/cli-tool/components`,
-  treeBase: `https://github.com/${UPSTREAM_MANIFEST.upstream}/tree/${UPSTREAM_MANIFEST.commit}/cli-tool/components`,
-  author: 'Daniel (San) Ávila',
-  license: 'MIT',
+  repo: CATALOG_META.upstream,
+  url: `https://github.com/${CATALOG_META.upstream}`,
+  rawBase: `https://raw.githubusercontent.com/${CATALOG_META.upstream}/${CATALOG_META.commit}/cli-tool/components`,
+  treeBase: `https://github.com/${CATALOG_META.upstream}/tree/${CATALOG_META.commit}/cli-tool/components`,
+  author: CATALOG_META.author,
+  license: CATALOG_META.license,
   site: 'https://aitmpl.com',
-  snapshotDate: UPSTREAM_MANIFEST.snapshotDate,
-  verifiedAt: UPSTREAM_MANIFEST.verifiedAt,
-  verifiedCommit: UPSTREAM_MANIFEST.commit,
+  snapshotDate: CATALOG_META.snapshotDate,
+  verifiedAt: CATALOG_META.verifiedAt,
+  verifiedCommit: CATALOG_META.commit,
+  generatedAt: CATALOG_META.generatedAt,
 } as const;
 
 /** Public URL this site is served from. Used for canonical, sitemap and machine-readable files. */
@@ -72,19 +95,18 @@ export function buildSingleInstallCmd(item: { typePlural: ComponentTypePlural; p
 
 /**
  * Where the real file lives in the upstream repository. This site ships metadata
- * only; it never invents file contents. Skills are folders (SKILL.md inside),
- * most other types are single .md / .json files.
+ * only; it never invents file contents. Skills and mods are folders (path has no
+ * extension; SKILL.md / plugin.json inside), all other types are single files
+ * whose path already carries its extension.
  */
 export function buildUpstreamUrl(typePlural: ComponentTypePlural, relPath: string): string {
   if (typePlural === 'skills' || typePlural === 'mods') {
     return `${UPSTREAM.treeBase}/${typePlural}/${stripExt(relPath)}`;
   }
-  const manifestPath = UPSTREAM_MANIFEST.components?.[typePlural]?.[relPath];
-  if (!manifestPath) return `${UPSTREAM.treeBase}/${typePlural}`;
-  return `${UPSTREAM.rawBase}/${typePlural}/${manifestPath}`;
+  return `${UPSTREAM.rawBase}/${typePlural}/${relPath}`;
 }
 
-const ALL_TYPES: ComponentTypePlural[] = [
+export const ALL_TYPES: ComponentTypePlural[] = [
   'skills',
   'agents',
   'commands',
@@ -95,9 +117,148 @@ const ALL_TYPES: ComponentTypePlural[] = [
   'loops',
 ];
 
-const snapshot = rawSnapshot as unknown as {
+/** Slim row shape in public/catalog-index.json (empty/default fields omitted). */
+export interface CatalogIndexRow {
+  name: string;
+  path: string;
+  category: string;
+  typePlural: ComponentTypePlural;
+  description: string;
+  author?: string;
+  version?: string;
+  license?: string;
+  downloads?: number;
+  skillspector?: SkillSpectorResult;
+}
+
+export interface CatalogIndexFile {
+  generatedFrom: { commit: string; generatedAt: string };
   counts: Record<string, number>;
-  byType: Record<ComponentTypePlural, Array<Record<string, unknown>>>;
+  rows: CatalogIndexRow[];
+}
+
+export function toCatalogItem(row: CatalogIndexRow): CatalogItem {
+  return {
+    name: row.name,
+    path: row.path,
+    category: row.category || 'general',
+    type: TYPE_META[row.typePlural]?.singular ?? row.typePlural,
+    typePlural: row.typePlural,
+    // Description exactly as recorded upstream (frontmatter / JSON); empty when
+    // upstream does not provide one — this site never invents component copy.
+    description: row.description || '',
+    author: row.author && row.author !== 'aimirah' ? row.author : '',
+    version: row.version || '',
+    license: row.license || 'MIT',
+    downloads: Number(row.downloads || 0),
+    skillspector: row.skillspector,
+    upstreamUrl: buildUpstreamUrl(row.typePlural, row.path),
+  };
+}
+
+export function catalogIndexUrl(baseUrl = '/'): string {
+  return `${baseUrl.replace(/\/$/, '')}/catalog-index.json`;
+}
+
+export async function fetchCatalogIndex(baseUrl?: string): Promise<CatalogItem[]> {
+  const res = await fetch(catalogIndexUrl(baseUrl));
+  if (!res.ok) throw new Error(`catalog-index.json: HTTP ${res.status}`);
+  const data = (await res.json()) as CatalogIndexFile;
+  if (!Array.isArray(data.rows)) throw new Error('catalog-index.json: missing rows');
+  return data.rows.map(toCatalogItem);
+}
+
+export function groupByType(items: CatalogItem[]): Record<ComponentTypePlural, CatalogItem[]> {
+  const grouped = {} as Record<ComponentTypePlural, CatalogItem[]>;
+  for (const t of ALL_TYPES) grouped[t] = [];
+  for (const item of items) {
+    if (grouped[item.typePlural]) grouped[item.typePlural].push(item);
+  }
+  return grouped;
+}
+
+// Generated by build-catalog.mjs from the full upstream tree at the pinned commit.
+export const CATALOG_COUNTS: Record<ComponentTypePlural | 'plugins', number> = {
+  skills: CATALOG_META.counts.skills,
+  agents: CATALOG_META.counts.agents,
+  commands: CATALOG_META.counts.commands,
+  settings: CATALOG_META.counts.settings,
+  hooks: CATALOG_META.counts.hooks,
+  mcps: CATALOG_META.counts.mcps,
+  mods: CATALOG_META.counts.mods,
+  loops: CATALOG_META.counts.loops,
+  plugins: CATALOG_META.counts.plugins,
+};
+
+/** Total browsable catalog size. Single source of truth for every UI claim. */
+export const CATALOG_TOTAL = CATALOG_META.counts.total;
+
+/** Preformatted for copy such as "2,130 components". */
+export const CATALOG_TOTAL_LABEL = CATALOG_TOTAL.toLocaleString('en-US');
+
+/**
+ * Real plugins listed in the upstream catalogue (`cli-tool/components/plugins/<category>/<name>/source.json`).
+ * Repo, commit, licence and stars were read from GitHub for each entry on UPSTREAM.verifiedAt.
+ */
+export const PLUGIN_MARKETPLACES: PluginMarketplace[] = Object.entries(CATALOG_META.plugins).map(
+  ([name, meta]) => ({
+    id: name.replace('/', '-'),
+    name,
+    repo: `https://github.com/${meta.repo}${meta.path ? `/tree/${meta.commit}/${meta.path}` : ''}`,
+    author: meta.author || meta.repo.split('/')[0],
+    description: meta.description,
+    stars: meta.stars,
+    pluginCount: 1,
+    tags: [name.split('/')[0], meta.license].filter(Boolean),
+    installCmd: `${CLI_PACKAGE} --plugin ${name}`,
+    license: meta.license,
+    verifiedAt: UPSTREAM.verifiedAt,
+  })
+);
+
+const toRef = (c: CatalogItem | undefined): SavedComponentRef | null =>
+  c
+    ? { name: c.name, path: c.path, category: c.category, typePlural: c.typePlural }
+    : null;
+
+/** Two starter mixtapes, seeded from the loaded rows (same ids/copy as before). */
+export function buildCollections(byType: Record<ComponentTypePlural, CatalogItem[]>): MixtapeCollection[] {
+  const pick = (...items: Array<CatalogItem | undefined>) =>
+    items.map(toRef).filter((x): x is SavedComponentRef => Boolean(x));
+  return [
+    {
+      id: 'side-a-fullstack',
+      name: 'Side A · Full-Stack Shipper',
+      sideLabel: 'SIDE A · 90 MIN',
+      description: 'A starter mix: see the item list for exactly which four components it contains.',
+      accentColor: '#d57455',
+      createdAt: '2026-10-01',
+      items: pick(
+        byType.skills?.[0],
+        byType.agents?.[0],
+        byType.commands?.[0],
+        byType.mcps?.[0]
+      ),
+    },
+    {
+      id: 'side-b-secops',
+      name: 'Side B · Security & Guardrails',
+      sideLabel: 'SIDE B · 60 MIN',
+      description: 'A guardrails starter mix: see the item list for exactly which four components it contains.',
+      accentColor: '#5e6ad2',
+      createdAt: '2026-10-10',
+      items: pick(
+        byType.agents?.[1],
+        byType.hooks?.[0],
+        byType.settings?.[0],
+        byType.loops?.[0]
+      ),
+    },
+  ];
+}
+
+const stats = rawStats as unknown as {
+  snapshotDate: string;
   trending: {
     lastUpdated: string;
     globalStats: {
@@ -114,146 +275,29 @@ const snapshot = rawSnapshot as unknown as {
       dates: string[];
       series: Record<string, number[]>;
     };
-  };
+  } | null;
   jobs: {
     totalJobs: number;
     jobs: JobPosting[];
-  };
+  } | null;
 };
 
-export const CATALOG_BY_TYPE: Record<ComponentTypePlural, CatalogItem[]> = {} as Record<
-  ComponentTypePlural,
-  CatalogItem[]
->;
+export const TRENDING_DATA = stats.trending;
+export const JOBS_DATA = stats.jobs;
 
-for (const t of ALL_TYPES) {
-  const rawList = snapshot.byType?.[t] ?? [];
-  CATALOG_BY_TYPE[t] = rawList.map((raw) => {
-    const path = String(raw.path || raw.name || '');
-    const rawContent = raw.content ? String(raw.content) : undefined;
-    return {
-      name: String(raw.name || ''),
-      path,
-      category: String(raw.category || 'general'),
-      type: String(raw.type || TYPE_META[t].singular),
-      typePlural: t,
-      description: String(
-        raw.description || `A ${TYPE_META[t].singular} from the claude-code-templates catalogue.`
-      ),
-      // Author as recorded upstream. The snapshot this site inherited had 302 rows
-      // pre-labelled with this site's own name; those labels are discarded rather than
-      // passed off as authorship. Empty string means "see the upstream file".
-      author: raw.author && raw.author !== 'aimirah' ? String(raw.author) : '',
-      version: String(raw.version || ''),
-      license: String(raw.license || 'MIT'),
-      downloads: Number(raw.downloads || 0),
-      skillspector: raw.skillspector as CatalogItem['skillspector'],
-      upstreamUrl: buildUpstreamUrl(t, path),
-      content: rawContent,
-    };
-  });
-}
-
-export const ALL_CATALOG_ITEMS: CatalogItem[] = ALL_TYPES.flatMap((t) => CATALOG_BY_TYPE[t]);
-
-// Derived from the rows actually shipped in catalogSnapshot.json, so on-page
-// counts can never drift from what the catalog can really browse/search.
-export const CATALOG_COUNTS: Record<ComponentTypePlural | 'plugins', number> = {
-  skills: CATALOG_BY_TYPE.skills.length,
-  agents: CATALOG_BY_TYPE.agents.length,
-  commands: CATALOG_BY_TYPE.commands.length,
-  settings: CATALOG_BY_TYPE.settings.length,
-  hooks: CATALOG_BY_TYPE.hooks.length,
-  mcps: CATALOG_BY_TYPE.mcps.length,
-  mods: CATALOG_BY_TYPE.mods.length,
-  loops: CATALOG_BY_TYPE.loops.length,
-  plugins: Object.keys(UPSTREAM_MANIFEST.plugins).length,
-};
-
-/** Total browsable catalog size. Single source of truth for every UI claim. */
-export const CATALOG_TOTAL = ALL_TYPES.reduce(
-  (sum, t) => sum + CATALOG_BY_TYPE[t].length,
-  0
-);
-
-/** Preformatted for copy such as "350+ components". */
-export const CATALOG_TOTAL_LABEL = CATALOG_TOTAL.toLocaleString('en-US');
-
-/**
- * Real plugins listed in the upstream catalogue (`cli-tool/components/plugins/<category>/<name>/source.json`).
- * Repo, commit, licence and stars were read from GitHub for each entry on UPSTREAM.verifiedAt.
- */
-export const PLUGIN_MARKETPLACES: PluginMarketplace[] = Object.entries(UPSTREAM_MANIFEST.plugins).map(
-  ([name, meta]) => ({
-    id: name.replace('/', '-'),
-    name,
-    repo: `https://github.com/${meta.repo}${meta.path ? `/tree/${meta.commit}/${meta.path}` : ''}`,
-    author: meta.author || meta.repo.split('/')[0],
-    description: meta.description,
-    stars: meta.stars,
-    pluginCount: 1,
-    tags: [name.split('/')[0], meta.license].filter(Boolean),
-    installCmd: `${CLI_PACKAGE} --plugin ${name}`,
-    license: meta.license,
-    verifiedAt: UPSTREAM.verifiedAt,
-  })
-);
-
-export const INITIAL_COLLECTIONS: MixtapeCollection[] = [
-  {
-    id: 'side-a-fullstack',
-    name: 'Side A · Full-Stack Shipper',
-    sideLabel: 'SIDE A · 90 MIN',
-    description: 'A starter mix: see the item list for exactly which four components it contains.',
-    accentColor: '#d57455',
-    createdAt: '2026-10-01',
-    items: [
-      CATALOG_BY_TYPE.skills[0],
-      CATALOG_BY_TYPE.agents[0],
-      CATALOG_BY_TYPE.commands[0],
-      CATALOG_BY_TYPE.mcps[0],
-    ]
-      .filter(Boolean)
-      .map((c) => ({
-        name: c.name,
-        path: c.path,
-        category: c.category,
-        typePlural: c.typePlural,
-      })),
-  },
-  {
-    id: 'side-b-secops',
-    name: 'Side B · Security & Guardrails',
-    sideLabel: 'SIDE B · 60 MIN',
-    description: 'A guardrails starter mix: see the item list for exactly which four components it contains.',
-    accentColor: '#5e6ad2',
-    createdAt: '2026-10-10',
-    items: [
-      CATALOG_BY_TYPE.agents[1],
-      CATALOG_BY_TYPE.hooks[0],
-      CATALOG_BY_TYPE.settings[0],
-      CATALOG_BY_TYPE.loops[0],
-    ]
-      .filter(Boolean)
-      .map((c) => ({
-        name: c.name,
-        path: c.path,
-        category: c.category,
-        typePlural: c.typePlural,
-      })),
-  },
-];
-
-export const TRENDING_DATA = snapshot.trending;
-export const JOBS_DATA = snapshot.jobs;
-
-export function lookupCatalogItem(nameOrPath: string, preferredType?: ComponentTypePlural): CatalogItem | undefined {
+export function lookupCatalogItem(
+  rows: CatalogItem[],
+  nameOrPath: string,
+  preferredType?: ComponentTypePlural
+): CatalogItem | undefined {
   const clean = stripExt(nameOrPath).toLowerCase();
-  const pool = preferredType ? [...CATALOG_BY_TYPE[preferredType], ...ALL_CATALOG_ITEMS] : ALL_CATALOG_ITEMS;
-  return pool.find(
-    (item) =>
-      stripExt(item.path).toLowerCase() === clean ||
-      stripExt(item.name).toLowerCase() === clean ||
-      stripExt(item.path).toLowerCase().endsWith(`/${clean}`)
-  );
+  const match = (item: CatalogItem) =>
+    stripExt(item.path).toLowerCase() === clean ||
+    stripExt(item.name).toLowerCase() === clean ||
+    stripExt(item.path).toLowerCase().endsWith(`/${clean}`);
+  if (preferredType) {
+    const preferred = rows.find((r) => r.typePlural === preferredType && match(r));
+    if (preferred) return preferred;
+  }
+  return rows.find(match);
 }

@@ -1,10 +1,10 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import {
   buildSingleInstallCmd,
-  CATALOG_BY_TYPE,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
   CLI_PACKAGE,
+  stripExt,
   UPSTREAM,
   formatComponentTitle,
 } from '../data/catalog';
@@ -15,8 +15,10 @@ import {
   SavedComponentRef,
 } from '../types/catalog';
 import { TYPE_META, TypeIcon } from './Icons';
+import { useCatalog } from '../data/CatalogContext';
 import { SkillSpectorBadge } from './SkillSpectorBadge';
 import { SaveToCollectionButton } from './SaveToCollectionButton';
+import { getPagerRange } from '../lib/pager';
 
 const PAGE_SIZE = 24;
 
@@ -46,8 +48,7 @@ export const ComponentGrid: React.FC<{
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [multiCategories, setMultiCategories] = useState<string[]>([]);
-  const [minDownloads, setMinDownloads] = useState(0);
-  const [sortBy, setSortBy] = useState<'downloads' | 'name'>('downloads');
+  const [sortBy, setSortBy] = useState<'downloads' | 'name'>('name');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -59,15 +60,28 @@ export const ComponentGrid: React.FC<{
     setPage(1);
   }, [activeType]);
 
-  const rawItems = CATALOG_BY_TYPE[activeType] ?? [];
+  const { byType } = useCatalog();
+  const rawItems = byType[activeType] ?? [];
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const item of rawItems) {
-      if (item.category) set.add(item.category);
+      if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
     }
-    return Array.from(set).sort();
+    return counts;
   }, [rawItems]);
+
+  const categories = useMemo(() => Array.from(categoryCounts.keys()).sort(), [categoryCounts]);
+
+  // Chips show the 8 most common categories for this type; the select lists them all.
+  const topCategories = useMemo(
+    () =>
+      Array.from(categoryCounts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 8)
+        .map(([cat]) => cat),
+    [categoryCounts]
+  );
 
   const filtered = useMemo(() => {
     let list = rawItems;
@@ -84,29 +98,26 @@ export const ComponentGrid: React.FC<{
           i.name.toLowerCase().includes(q) ||
           i.description.toLowerCase().includes(q) ||
           i.category.toLowerCase().includes(q) ||
+          i.path.toLowerCase().includes(q) ||
           (i.content?.toLowerCase().includes(q) ?? false)
       );
     }
 
-    if (minDownloads > 0) {
-      list = list.filter((i) => i.downloads >= minDownloads);
-    }
-
     const sorted = [...list];
     if (sortBy === 'downloads') {
-      sorted.sort((a, b) => b.downloads - a.downloads);
+      sorted.sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name));
     } else {
-      sorted.sort((a, b) => a.name.localeCompare(b.name));
+      sorted.sort((a, b) => stripExt(a.name).localeCompare(stripExt(b.name)));
     }
     return sorted;
-  }, [rawItems, category, multiCategories, search, minDownloads, sortBy]);
+  }, [rawItems, category, multiCategories, search, sortBy]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, multiCategories, search, minDownloads]);
+  }, [category, multiCategories, search]);
 
   const hasActiveFilters =
-    Boolean(search.trim()) || category !== 'all' || multiCategories.length > 0 || minDownloads > 0;
+    Boolean(search.trim()) || category !== 'all' || multiCategories.length > 0;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -122,7 +133,6 @@ export const ComponentGrid: React.FC<{
     setSearch('');
     setCategory('all');
     setMultiCategories([]);
-    setMinDownloads(0);
   };
 
   const handleCopyCmd = (e: React.MouseEvent, item: CatalogItem) => {
@@ -190,10 +200,10 @@ export const ComponentGrid: React.FC<{
               aria-label="Filter by category"
               className="flex-1 sm:flex-none min-w-0 appearance-none bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-[13px] text-[var(--color-text-secondary)] font-medium px-3.5 py-2 pr-9 outline-none focus:border-[var(--color-accent)] cursor-pointer hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%237d8590%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.2rem] bg-[right_0.5rem_center] bg-no-repeat"
             >
-              <option value="all">All categories</option>
+              <option value="all">All categories ({rawItems.length})</option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {cat} ({categoryCounts.get(cat)})
                 </option>
               ))}
             </select>
@@ -266,8 +276,8 @@ export const ComponentGrid: React.FC<{
               aria-label="Sort components"
               className="flex-1 sm:flex-none appearance-none font-mono bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded text-[13px] text-[var(--color-text-secondary)] font-medium px-3 py-2 pr-9 outline-none focus:border-[var(--color-accent)] cursor-pointer hover:border-[var(--color-accent)] hover:text-[var(--color-text-primary)] bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%237d8590%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.2rem] bg-[right_0.5rem_center] bg-no-repeat"
             >
-              <option value="downloads">Most Popular</option>
-              <option value="name">Alphabetical</option>
+              <option value="name">Name (A–Z)</option>
+              <option value="downloads">Top downloads (snapshot)</option>
             </select>
           </div>
         </div>
@@ -281,7 +291,7 @@ export const ComponentGrid: React.FC<{
                   Categories
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {categories.slice(0, 12).map((cat) => (
+                  {topCategories.map((cat) => (
                     <button
                       key={cat}
                       type="button"
@@ -295,26 +305,6 @@ export const ComponentGrid: React.FC<{
                       {cat}
                     </button>
                   ))}
-                </div>
-              </div>
-
-              <div className="w-full md:w-64">
-                <label className="text-[11px] font-mono font-bold text-[var(--color-text-tertiary)] uppercase tracking-wider mb-2.5 block">
-                  Min Downloads: {minDownloads}+
-                </label>
-                <input
-                  type="range"
-                  min={0}
-                  max={1000}
-                  step={50}
-                  value={minDownloads}
-                  onChange={(e) => setMinDownloads(Number(e.target.value))}
-                  className="w-full h-2 bg-[var(--color-surface-3)] rounded-lg cursor-pointer accent-[var(--color-accent)]"
-                />
-                <div className="flex justify-between text-[10px] font-mono text-[var(--color-text-tertiary)] mt-1">
-                  <span>0</span>
-                  <span>500</span>
-                  <span>1000+</span>
                 </div>
               </div>
 
@@ -374,6 +364,7 @@ export const ComponentGrid: React.FC<{
                 {category}
               </span>
             )}
+            <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
           </div>
 
           {pagedItems.length > 0 && (
@@ -392,7 +383,7 @@ export const ComponentGrid: React.FC<{
           <kbd className="px-2 py-0.5 rounded bg-[var(--color-surface-2)] border border-[var(--color-border)]">
             ⌘K
           </kbd>
-          <span>to search all {CATALOG_TOTAL_LABEL}+ tracks</span>
+          <span>to search all {CATALOG_TOTAL_LABEL} tracks</span>
         </div>
       </div>
 
@@ -640,9 +631,18 @@ export const ComponentGrid: React.FC<{
         </div>
       )}
 
-      {/* Pagination */}
+      {/* Pagination (windowed: First · Prev · up to 5 page numbers · Next · Last) */}
       {totalPages > 1 && (
-        <div className="px-6 py-4 flex items-center justify-center gap-2 border-t border-[var(--color-border)]/60">
+        <div className="px-6 py-4 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border)]/60">
+          <button
+            type="button"
+            aria-label="First page"
+            disabled={page <= 1}
+            onClick={() => setPage(1)}
+            className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] text-xs font-mono text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          >
+            «
+          </button>
           <button
             type="button"
             disabled={page <= 1}
@@ -651,7 +651,7 @@ export const ComponentGrid: React.FC<{
           >
             ← Prev
           </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+          {getPagerRange(page, totalPages).map((num) => (
             <button
               key={num}
               type="button"
@@ -673,6 +673,18 @@ export const ComponentGrid: React.FC<{
           >
             Next →
           </button>
+          <button
+            type="button"
+            aria-label="Last page"
+            disabled={page >= totalPages}
+            onClick={() => setPage(totalPages)}
+            className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] text-xs font-mono text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          >
+            »
+          </button>
+          <span className="ml-2 font-mono text-[11px] text-[var(--color-text-tertiary)] tabular-nums">
+            Page {page} of {totalPages}
+          </span>
         </div>
       )}
 

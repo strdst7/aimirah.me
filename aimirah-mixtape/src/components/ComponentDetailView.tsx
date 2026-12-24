@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   UPSTREAM,
   buildSingleInstallCmd,
-  CATALOG_BY_TYPE,
   formatComponentTitle,
   stripExt,
 } from '../data/catalog';
@@ -16,6 +15,7 @@ import { TYPE_META, TypeIcon } from './Icons';
 import { SkillSpectorBadge } from './SkillSpectorBadge';
 import { ComponentTerminal } from './ComponentTerminal';
 import { SaveToCollectionButton } from './SaveToCollectionButton';
+import { useCatalog } from '../data/CatalogContext';
 
 export const ComponentDetailView: React.FC<{
   item: CatalogItem;
@@ -41,6 +41,7 @@ export const ComponentDetailView: React.FC<{
   onNotify,
 }) => {
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const { byType } = useCatalog();
 
   const meta = TYPE_META[item.typePlural];
   const installCmd = buildSingleInstallCmd(item);
@@ -52,7 +53,7 @@ export const ComponentDetailView: React.FC<{
       ? `${stripExt(item.name)}.json`
       : `${stripExt(item.name)}.md`;
 
-  const related = (CATALOG_BY_TYPE[item.typePlural] ?? [])
+  const related = (byType[item.typePlural] ?? [])
     .filter((c) => c.path !== item.path)
     .sort((a, b) => {
       const sameCatA = a.category === item.category ? 1 : 0;
@@ -136,6 +137,7 @@ export const ComponentDetailView: React.FC<{
                     </span>
                   )}
                   <SkillSpectorBadge result={item.skillspector} size="md" />
+                  <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
                 </div>
               </div>
             </div>

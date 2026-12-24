@@ -13,9 +13,9 @@ machine-readable files from the same data.
 
 ## Phases
 
-- [ ] **Phase 1: Full-catalogue generator** — derive all upstream components with real metadata
+- [x] **Phase 1: Full-catalogue generator** — derive all upstream components with real metadata
   and a verified manifest at a pinned commit
-- [ ] **Phase 2: UI for the full catalogue** — search/filter/browse works with ~1,900 items
+- [x] **Phase 2: UI for the full catalogue** — search/filter/browse works with ~1,900 items (completed 2026-12-24)
   within the bundle budget; snapshot-only stats labelled
 - [ ] **Phase 3: Static files, provenance and verification** — regenerate public files, update
   README provenance, tests and deploy check
@@ -34,10 +34,10 @@ from a pinned upstream commit, with real descriptions and no synthesized content
      empty — no invented text — and its path exists in the regenerated manifest.
   3. Contract tests pass for every generated row (install command flags, manifest entries,
      pinned-commit upstream URLs, forbidden dead-brand strings).
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 01-01: TBD
+- [x] 01-01: Full-catalogue generator (complete 2026-12-23)
 
 ### Phase 2: UI for the full catalogue
 **Goal**: Visitors can find and open any component in the full catalogue with fast search and
@@ -51,10 +51,17 @@ filters, without the single-file bundle exploding.
      trimmed rather than inlined wholesale at a size that regresses first load).
   3. Snapshot-only stats (downloads, SkillSpector, trending, jobs) are labelled as snapshot data
      or removed where misleading; Side A Research Kit and plugins still render unchanged.
-**Plans**: TBD
+**Plans**: 3/3 plans complete
 
 Plans:
-- [ ] 02-01: TBD
+**Wave 1**
+- [x] 02-01: Data delivery layer and budget guard
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 02-02: Wire the app to the runtime catalogue
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 02-03: Full-catalogue UI, snapshot honesty, search
 
 ### Phase 3: Static files, provenance and verification
 **Goal**: The generated static files, docs and deployed site all describe the same full
@@ -77,10 +84,10 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 1. Full-catalogue generator | v1.0 | 0/? | Not started | - |
-| 2. UI for the full catalogue | v1.0 | 0/? | Not started | - |
+| 1. Full-catalogue generator | v1.0 | 1/1 | Complete | 2026-12-23 |
+| 2. UI for the full catalogue | v1.0 | 3/3 | Complete - Executed | 2026-12-24 |
 | 3. Static files, provenance and verification | v1.0 | 0/? | Not started | - |
 
 ## Next Step
 
-Start with `/gsd-discuss-phase 1` (or `/gsd-plan-phase 1`).
+Phase 2 executed (3/3 plans). Next: `/gsd-verify-work 2` then `/gsd-plan-phase 3`.

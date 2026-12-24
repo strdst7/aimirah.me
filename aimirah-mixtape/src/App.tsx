@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   UPSTREAM,
   ASCII_BANNER,
   CATALOG_COUNTS,
   CATALOG_TOTAL_LABEL,
-  INITIAL_COLLECTIONS,
+  CATALOG_TOTAL,
+  buildCollections,
 } from './data/catalog';
+import { useCatalog } from './data/CatalogContext';
 import {
   ActiveRoute,
   CartState,
@@ -114,14 +116,28 @@ export function App() {
     return next;
   });
 
+  const { status: catalogStatus, error: catalogError, byType, reload: reloadCatalog } = useCatalog();
+  const hadStoredCollectionsRef = useRef<boolean>(false);
   const [collections, setCollections] = useState<MixtapeCollection[]>(() => {
     const parsed = safeJsonParse(localStorage.getItem('aimirahMixtapeCollections'));
-    if (isArrayOf(parsed, isStoredCollection) && parsed.length > 0) return parsed;
+    if (isArrayOf(parsed, isStoredCollection) && parsed.length > 0) {
+      hadStoredCollectionsRef.current = true;
+      return parsed;
+    }
     if (parsed !== null) {
       console.warn('[mixtape] ignoring malformed saved collections');
     }
-    return INITIAL_COLLECTIONS;
+    return [];
   });
+
+  // Starter mixtapes are seeded from the runtime catalogue once it has loaded
+  // (their ids/copy live in buildCollections).
+  useEffect(() => {
+    if (catalogStatus !== 'ready' || hadStoredCollectionsRef.current) return;
+    if (collections.length > 0) return;
+    setCollections(buildCollections(byType));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogStatus]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -807,7 +823,53 @@ export function App() {
         </header>
 
         {/* Active View Content */}
-        {route.view === 'browse' && (
+        {(catalogStatus !== 'ready' && route.view !== 'plugins' && route.view !== 'research') && (
+          <div className="px-5 md:px-6 py-8" role="status" aria-live="polite">
+            {catalogStatus === 'loading' ? (
+              <div className="max-w-5xl">
+                <p className="font-mono text-xs text-[var(--color-text-secondary)] mb-4">
+                  Loading {CATALOG_TOTAL.toLocaleString('en-US')} components…
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-28 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-bg)] animate-pulse"
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="max-w-xl rounded-xl border border-[var(--color-border)] bg-[var(--color-card-bg)] p-5">
+                <p className="font-mono text-sm font-bold text-[var(--color-text-primary)] mb-2">
+                  Could not load the catalogue.
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)] mb-3">
+                  {catalogError || 'The index file did not respond.'} The full machine-readable copy is always
+                  available at{' '}
+                  <a
+                    href="/catalog.json"
+                    className="underline hover:text-[var(--color-accent)]"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    /catalog.json
+                  </a>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={reloadCatalog}
+                  className="px-3 py-1.5 rounded bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-mono text-xs font-semibold cursor-pointer"
+                >
+                  Reload
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {catalogStatus === 'ready' && route.view === 'browse' && (
           <div className="flex min-h-0">
             <div className="flex-1 min-w-0">
               {/* ── TOP PLATE: engraved wordmark + instrument cluster ── */}
@@ -948,7 +1010,7 @@ export function App() {
           </div>
         )}
 
-        {route.view === 'detail' && (
+        {catalogStatus === 'ready' && route.view === 'detail' && (
           <ComponentDetailView
             item={route.item}
             fromType={route.fromType}
@@ -965,7 +1027,7 @@ export function App() {
           />
         )}
 
-        {route.view === 'my-mixtapes' && (
+        {catalogStatus === 'ready' && route.view === 'my-mixtapes' && (
           <MyMixtapesView
             collections={collections}
             onCreateCollection={(name) => handleCreateCollection(name)}
@@ -988,7 +1050,7 @@ export function App() {
 
         {route.view === 'research' && <ResearchView onNotify={notify} />}
 
-        {route.view === 'trending' && (
+        {catalogStatus === 'ready' && route.view === 'trending' && (
           <TrendingView
             onSelectComponent={(item) =>
               navigate({ view: 'detail', item, fromType: item.typePlural })
@@ -1023,7 +1085,7 @@ export function App() {
                   </span>
                 </div>
                 <p className="legend mt-1.5" style={{ fontSize: 8.5, lineHeight: 1.7 }}>
-                  {CATALOG_TOTAL_LABEL}+ Claude Code components · Skills · Agents · Commands · MCPs · Hooks
+                  {CATALOG_TOTAL_LABEL} Claude Code components · Skills · Agents · Commands · MCPs · Hooks
                 </p>
               </div>
             </div>

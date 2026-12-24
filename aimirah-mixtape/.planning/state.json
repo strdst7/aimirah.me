@@ -1,0 +1,28 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.0 — Full Upstream Catalogue",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Full-catalogue generator",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "UI for the full catalogue",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Static files, provenance and verification",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 3)",
+    "reason": "Phase 3 of 3 — needs a plan"
+  },
+  "updated_at": "2026-12-24T00:01:22.663Z"
+}

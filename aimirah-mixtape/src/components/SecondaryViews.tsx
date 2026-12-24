@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  CATALOG_COUNTS,
   CATALOG_TOTAL,
   CATALOG_TOTAL_LABEL,
   CLI_PACKAGE,
@@ -7,7 +8,6 @@ import {
   UPSTREAM,
   formatComponentTitle,
   JOBS_DATA,
-  lookupCatalogItem,
   PLUGIN_MARKETPLACES,
   stripExt,
   TRENDING_DATA,
@@ -19,6 +19,7 @@ import {
   MixtapeCollection,
 } from '../types/catalog';
 import { CountryFlag, TYPE_META, TypeIcon } from './Icons';
+import { useCatalog } from '../data/CatalogContext';
 
 const SOURCE_BADGES: Record<string, string> = {
   HackerNews: 'bg-orange-500/15 text-orange-400 border-orange-500/20',
@@ -54,7 +55,7 @@ export const JobsSidebar: React.FC<{
           </button>
         </div>
         <p className="font-mono text-[9px] text-[var(--color-text-tertiary)] mt-0.5">
-          Teams building with Claude Code
+          Teams building with Claude Code · Snapshot · {UPSTREAM.snapshotDate}
         </p>
       </div>
 
@@ -139,6 +140,7 @@ export const JobsView: React.FC<{
               Curated roles from engineering teams building with AI agents, MCP servers, and modern developer tooling.
             </p>
           </div>
+          <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
           <button
             type="button"
             onClick={() => setRemoteOnly((v) => !v)}
@@ -238,14 +240,17 @@ export const TrendingView: React.FC<{
 }> = ({ onSelectComponent, onToggleStack, isInStack }) => {
   const [selectedTab, setSelectedTab] = useState<'all' | ComponentTypePlural>('all');
   const [chartType, setChartType] = useState<ComponentTypePlural>('skills');
+  const { lookupItem } = useCatalog();
 
+  // Snapshot-only analytics. If the snapshot block is missing, show zeros rather
+  // than inventing a plausible-looking figure (CONCERNS.md #9).
   const stats = TRENDING_DATA?.globalStats ?? {
-    totalComponents: CATALOG_TOTAL,
-    totalDownloads: 1618534,
-    monthlyDownloads: 99850,
-    weeklyDownloads: 21371,
-    todayDownloads: 132,
-    totalCountries: 190,
+    totalComponents: 0,
+    totalDownloads: 0,
+    monthlyDownloads: 0,
+    weeklyDownloads: 0,
+    todayDownloads: 0,
+    totalCountries: 0,
   };
 
   const rankings = (TRENDING_DATA?.trending?.[selectedTab] ?? []).slice(0, 20);
@@ -294,7 +299,7 @@ export const TrendingView: React.FC<{
           { label: 'All-Time CLI Downloads', val: stats.totalDownloads.toLocaleString(), color: '#d57455' },
           { label: '30-Day Installs', val: stats.monthlyDownloads.toLocaleString(), color: '#3fb950' },
           { label: '7-Day Velocity', val: stats.weeklyDownloads.toLocaleString(), color: '#3b82f6' },
-          { label: 'Indexed Components', val: stats.totalComponents.toLocaleString(), color: '#f59e0b' },
+          { label: 'Indexed Components (snapshot)', val: stats.totalComponents.toLocaleString(), color: '#f59e0b' },
         ].map((kpi) => (
           <div
             key={kpi.label}
@@ -309,6 +314,14 @@ export const TrendingView: React.FC<{
           </div>
         ))}
       </div>
+
+      {stats.totalComponents > 0 && stats.totalComponents !== CATALOG_TOTAL && (
+        <p className="font-mono text-[11px] text-[var(--color-text-tertiary)] -mt-4">
+          The {UPSTREAM.snapshotDate} snapshot counted {stats.totalComponents.toLocaleString()} indexed
+          components; this site's catalogue lists {CATALOG_TOTAL_LABEL} at commit{' '}
+          {UPSTREAM.verifiedCommit.slice(0, 7)} (verified {UPSTREAM.verifiedAt}).
+        </p>
+      )}
 
       {/* 30-Day Cumulative Download Curve */}
       {series.length > 1 && (
@@ -392,7 +405,7 @@ export const TrendingView: React.FC<{
 
           <div className="divide-y divide-[var(--color-border)]/50">
             {rankings.map((row, idx) => {
-              const matched = lookupCatalogItem(
+              const matched = lookupItem(
                 row.name,
                 selectedTab === 'all' ? undefined : selectedTab
               );
@@ -609,6 +622,7 @@ export const MyMixtapesView: React.FC<{
   onNotify,
 }) => {
   const [newTitle, setNewTitle] = useState('');
+  const { lookupItem } = useCatalog();
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -717,7 +731,7 @@ export const MyMixtapesView: React.FC<{
                   ) : (
                     col.items.map((ref, idx) => {
                       const meta = TYPE_META[ref.typePlural];
-                      const fullItem = lookupCatalogItem(ref.path, ref.typePlural);
+                      const fullItem = lookupItem(ref.path, ref.typePlural);
                       return (
                         <div
                           key={`${ref.typePlural}-${ref.path}`}
@@ -828,8 +842,8 @@ Component paths on this site were verified against ${UPSTREAM.repo}@${UPSTREAM.v
 2. Open the upstream URL before installing; this site does not host file contents.
 3. Install with the upstream CLI: ${CLI_PACKAGE} <flag> <category>/<name>
 
-## Counts in this snapshot (${UPSTREAM.snapshotDate})
-- Skills: ${CATALOG_TOTAL_LABEL} browsable rows (see /catalog.json for the exact list and flags)`,
+## Counts (upstream commit ${UPSTREAM.verifiedCommit.slice(0, 7)})
+- Skills: ${CATALOG_COUNTS.skills.toLocaleString('en-US')} browsable rows (see /catalog.json for the exact list and flags)`,
     },
     openapi: {
       title: '/openapi.json — OpenAPI 3.1 catalog contract',
