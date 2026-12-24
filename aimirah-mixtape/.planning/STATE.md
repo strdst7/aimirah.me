@@ -2,18 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Full Upstream Catalogue
+current_plan: Not started
 status: planning
-current_phase: 1
-stopped_at: Project initialized via GSD onboarding; Phase 1 not planned
-last_updated: "2026-12-23T00:30:00+08:00"
-last_activity: 2026-12-23
-last_activity_desc: GSD onboarding — codebase map, PROJECT.md, REQUIREMENTS.md, ROADMAP.md created
+stopped_at: Phase 2 complete, ready to plan Phase 3
+last_updated: "2026-12-24T00:01:22.649Z"
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 2
+  total_plans: 4
+  completed_plans: 4
+  percent: 67
+last_activity: 2026-12-23
+current_phase: 3
+current_phase_name: Static files, provenance and verification
+last_activity_desc: Phase 2 executed — runtime catalogue (shell 449 kB / 119 kB gzip), snapshot labels, windowed pager, ranked search
 ---
 
 # Project State
@@ -23,21 +25,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-23)
 
 **Core value:** Visitors can find any Claude Code component and install the real upstream thing — accurate metadata, working upstream CLI command, linked source pinned to a verified commit.
-**Current focus:** Milestone v1.0 Full Upstream Catalogue — Phase 1 not yet discussed/planned
+**Current focus:** Phase 2 — UI for the full catalogue
 
 ## Current Position
 
 Milestone: v1.0 Full Upstream Catalogue — PLANNING
-Phases: 0/3 complete
-Status: Ready to start Phase 1 (`/gsd-discuss-phase 1` or `/gsd-plan-phase 1`)
-Next: Phase 1 — Full-catalogue generator (CAT-01, CAT-02, CAT-03)
+Current Plan: Not started
+Total Plans in Phase: 3
+Phases: 2/3 executed
+Status: Ready to plan
+Next: Phase 2 — UI for the full catalogue (CAT-04, CAT-05, CAT-06)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
+- Total plans completed: 4
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -45,9 +49,10 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Full-catalogue generator | 0/? | - | - |
+| 1. Full-catalogue generator | 1 | 1 | 2026-12-23 |
 | 2. UI for the full catalogue | 0/? | - | - |
 | 3. Static files, provenance and verification | 0/? | - | - |
+| 2 | 3 | - | - |
 
 **Recent Trend:**
 - No plans executed yet in this project.
@@ -64,14 +69,14 @@ See PROJECT.md Key Decisions. Key re-affirmations for this milestone:
 
 ### Pending Todos
 
-None yet.
+None.
 
 ### Blockers/Concerns
 
-- Upstream has no index JSON: descriptions require reading ~1,900 frontmatter/JSON files at
-  generator time (rate/size budget must be planned).
-- Bundle budget: single-file inline output (~876 kB now) will grow with full data; Phase 2 must
-  decide lazy loading vs truncation.
+- Bundle budget: build is now 2.31 MB (gzip 558 kB) with the full 2,130-row catalogue inlined;
+  Phase 2 must decide lazy loading vs trimming (CAT-04).
+- Snapshot stats only cover the original 350 rows (350/2,130 joined); the rest show 0 downloads
+  and no SkillSpector result — labelled as snapshot data.
 - Snapshot-only stats have no upstream source to refresh.
 - Local `.claude/` and `.pi/` GSD installs duplicate the global GSD install (shadow warnings);
   either is fine, keep them git-ignored.
@@ -85,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:30:00+08:00
-Stopped at: GSD onboarding complete; next command is `/gsd-discuss-phase 1`
-Resume file: None
+Last session: 2026-12-23T23:55:00.000Z
+Stopped at: Phase 2 complete, ready to plan Phase 3
+Resume file: .planning/phases/02-ui-for-the-full-catalogue/02-03-SUMMARY.md

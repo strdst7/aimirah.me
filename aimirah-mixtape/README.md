@@ -1,6 +1,6 @@
 # aimirah.mixtape
 
-A browsable index of 350 Claude Code components drawn from the open-source
+A browsable index of 2,130 Claude Code components drawn from the open-source
 [claude-code-templates](https://github.com/davila7/claude-code-templates) catalogue
 by Daniel (San) Ávila (MIT). Live at <https://aimirah-mixtape.vercel.app/>.
 
@@ -23,9 +23,10 @@ by Daniel (San) Ávila (MIT). Live at <https://aimirah-mixtape.vercel.app/>.
 
 | Field | Source |
 | --- | --- |
-| Components (350 rows) | `src/data/catalogSnapshot.json`, upstream snapshot of 2026-10-19 |
+| Components (2,130 rows) | `src/data/catalog-data.json`, generated from the upstream git tree at commit `43fe0c7` on 2026-12-23 by `scripts/build-catalog.mjs` |
+| Snapshot stats (downloads, SkillSpector, trending, jobs) | carried over from the upstream snapshot of 2026-10-19 in `src/data/catalogSnapshot.json` / `src/data/catalog-stats.json`; they have no upstream data source and are labelled as snapshot data |
 | Install flags | upstream `claude-code-templates` CLI v1.34.3 |
-| Path verification | `src/data/upstream-manifest.json` — all 350 paths checked against commit `ab51299` on 2026-12-22 |
+| Path verification | `src/data/upstream-manifest.json` — all 2,130 paths derived from the pinned tree at commit `43fe0c7e06d3d4fdc85615b780a78ff16c50b568` on 2026-12-23 |
 | Plugins (17) | upstream `cli-tool/components/plugins/*/source.json`; repo, commit, licence and stars read from GitHub on 2026-12-22 |
 
 The snapshot this site started from had 302 rows whose author was pre-labelled
@@ -52,6 +53,25 @@ Cunningham ("use freely — attribution appreciated"): `/referee2`, `/blindspot`
 - Note: MixtapeTools' README still lists a `/compiledeck` command that exists only
   as `compiledeck.md.bak`, and describes `/tikz` as six passes when the skill now
   does three. The file text shipped here is the current skill; the README is stale.
+
+## Regenerating the catalogue
+
+The upstream repo has no index JSON, so `scripts/build-catalog.mjs` derives the rows
+from the git tree (`cli-tool/components/<type>/...`), reading each file's own
+frontmatter or JSON payload for name, description, author, version and licence.
+
+```sh
+git clone --depth 1 https://github.com/davila7/claude-code-templates.git /path/to/cct
+UPSTREAM_DIR=/path/to/cct node scripts/build-catalog.mjs
+npm run generate:static
+```
+
+It rewrites `src/data/catalog-data.json`, `src/data/catalog-stats.json` and
+`src/data/upstream-manifest.json`, pinning the checkout's HEAD commit and refusing a
+dirty checkout. Components without an upstream description keep an empty string —
+this site does not write copy for them. Snapshot-only fields (downloads, SkillSpector,
+trending, jobs) are joined by path from `src/data/catalogSnapshot.json` and labelled
+as snapshot data in the UI.
 
 ## Static files
 

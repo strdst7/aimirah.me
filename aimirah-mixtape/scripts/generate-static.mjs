@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the static machine-readable files served next to the app:
-//   public/catalog.json, public/llms.txt, public/openapi.json,
-//   public/robots.txt, public/sitemap.xml
+//   public/catalog.json, public/catalog-index.json, public/research-side.json,
+//   public/llms.txt, public/openapi.json, public/robots.txt, public/sitemap.xml
 // Everything is derived from the same snapshot + verified upstream manifest the
 // UI uses, so the files can never disagree with what the page shows.
 // Run via `npm run prebuild` (or `node scripts/generate-static.mjs`).
@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const snapshot = JSON.parse(readFileSync(resolve(root, 'src/data/catalogSnapshot.json'), 'utf8'));
+const catalogData = JSON.parse(readFileSync(resolve(root, 'src/data/catalog-data.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/data/upstream-manifest.json'), 'utf8'));
 const research = JSON.parse(readFileSync(resolve(root, 'src/data/researchSide.json'), 'utf8'));
 
@@ -42,7 +42,7 @@ function upstreamUrl(type, path) {
 
 const items = [];
 for (const type of TYPES) {
-  for (const raw of snapshot.byType?.[type] ?? []) {
+  for (const raw of catalogData.byType?.[type] ?? []) {
     const path = String(raw.path || raw.name || '');
     items.push({
       type,
@@ -72,6 +72,49 @@ const plugins = Object.entries(manifest.plugins).map(([name, meta]) => ({
 mkdirSync(resolve(root, 'public'), { recursive: true });
 const out = (name, text) => writeFileSync(resolve(root, 'public', name), text);
 
+// Slim runtime rows fetched by the app shell (see src/data/catalog.ts). Only
+// fields the UI renders/searches are kept; empty/default values are omitted so
+// the file stays under the 1.5 MB / 400 kB-gzip budget enforced by check-budget.
+const indexRows = [];
+for (const type of TYPES) {
+  for (const raw of catalogData.byType?.[type] ?? []) {
+    const row = {
+      name: String(raw.name || ''),
+      path: String(raw.path || raw.name || ''),
+      category: String(raw.category || 'general'),
+      typePlural: type,
+      description: String(raw.description || ''),
+    };
+    if (raw.author && raw.author !== 'aimirah') row.author = String(raw.author);
+    if (raw.version) row.version = String(raw.version);
+    if (raw.license && raw.license !== 'MIT') row.license = String(raw.license);
+    if (Number(raw.downloads || 0) > 0) row.downloads = Number(raw.downloads);
+    if (raw.skillspector) row.skillspector = raw.skillspector;
+    indexRows.push(row);
+  }
+}
+
+out(
+  'catalog-index.json',
+  JSON.stringify(
+    {
+      generatedFrom: {
+        commit,
+        generatedAt: catalogData.generatedFrom?.generatedAt ?? manifest.verifiedAt,
+      },
+      counts: {
+        ...Object.fromEntries(TYPES.map((t) => [t, indexRows.filter((r) => r.typePlural === t).length])),
+        total: indexRows.length,
+      },
+      rows: indexRows,
+    },
+    null,
+    0
+  ) + '\n'
+);
+
+out('research-side.json', JSON.stringify(research, null, 0) + '\n');
+
 out(
   'catalog.json',
   JSON.stringify(
@@ -79,6 +122,7 @@ out(
       generatedFrom: {
         upstream: manifest.upstream,
         commit,
+        generatedAt: catalogData.generatedFrom?.generatedAt ?? manifest.verifiedAt,
         snapshotDate: manifest.snapshotDate,
         verifiedAt: manifest.verifiedAt,
       },
@@ -105,7 +149,7 @@ out(
       },
     },
     null,
-    2
+    0
   ) + '\n'
 );
 
@@ -117,8 +161,8 @@ out(
 > ${items.length} components for Claude Code (skills, agents, commands, hooks, MCP
 > presets, settings, loops, mods) from https://github.com/${manifest.upstream},
 > by Daniel (San) Ávila, licensed ${manifest.license}.
-> The upstream snapshot is dated ${manifest.snapshotDate}; component paths were verified
-> against commit ${commit} on ${manifest.verifiedAt}.
+> Component metadata is read from the upstream tree at commit ${commit} (${manifest.verifiedAt}).
+> Download counts and security scans come from an earlier upstream snapshot dated ${manifest.snapshotDate}.
 
 ## What this site is
 aimirah.mixtape is a browser. It ships metadata only and does not host or reproduce
@@ -129,7 +173,7 @@ component files. Use upstreamUrl to read the real file before installing.
 2. Fetch ${SITE_URL}/openapi.json for the contract of these files.
 3. Install with the upstream CLI: ${CLI} <flag> <category>/<name>
 
-## Counts in this snapshot
+## Counts (commit ${commit.slice(0, 7)})
 ${counts}
 
 ## Plugins (${plugins.length})
@@ -204,4 +248,4 @@ out(
 `
 );
 
-console.log(`generate-static: wrote catalog.json (${items.length} components, ${plugins.length} plugins), llms.txt, openapi.json, robots.txt, sitemap.xml`);
+console.log(`generate-static: wrote catalog.json (${items.length} components, ${plugins.length} plugins), catalog-index.json (${indexRows.length} rows), research-side.json, llms.txt, openapi.json, robots.txt, sitemap.xml`);

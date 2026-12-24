@@ -122,7 +122,11 @@ export const HomeStats: React.FC<{
   ];
 
   return (
-    <div className="hs-root">
+    <>
+      <div className="flex justify-center mt-3.5">
+        <span className="hot-badge">Snapshot · {UPSTREAM.snapshotDate}</span>
+      </div>
+      <div className="hs-root" style={{ marginTop: 6 }}>
       {items.map((stat, idx) => (
         <div className="hs-item" key={stat.key}>
           {idx > 0 && <span className="hs-divider" aria-hidden="true" />}
@@ -150,6 +154,7 @@ export const HomeStats: React.FC<{
           )}
         </div>
       ))}
-    </div>
+      </div>
+    </>
   );
 };

@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_CATALOG_ITEMS, formatComponentTitle } from '../data/catalog';
+import {
+  formatComponentTitle,
+  UPSTREAM,
+} from '../data/catalog';
+import { useCatalog } from '../data/CatalogContext';
+import { rankSearchResults } from '../lib/search';
 import { CatalogItem, ComponentTypePlural } from '../types/catalog';
 import { TYPE_META, TypeIcon } from './Icons';
 
@@ -10,6 +15,7 @@ export const SearchModal: React.FC<{
   onToggleStack: (item: CatalogItem) => void;
   isInStack: (item: CatalogItem) => boolean;
 }> = ({ open, onClose, onSelect, onToggleStack, isInStack }) => {
+  const { items } = useCatalog();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | ComponentTypePlural>('all');
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -25,24 +31,10 @@ export const SearchModal: React.FC<{
   }, [open]);
 
   const results = useMemo(() => {
-    let pool = ALL_CATALOG_ITEMS;
-    if (typeFilter !== 'all') {
-      pool = pool.filter((item) => item.typePlural === typeFilter);
-    }
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      return [...pool].sort((a, b) => b.downloads - a.downloads).slice(0, 18);
-    }
-    return pool
-      .filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.typePlural.toLowerCase().includes(q)
-      )
-      .slice(0, 24);
-  }, [query, typeFilter]);
+    const pool =
+      typeFilter === 'all' ? items : items.filter((item) => item.typePlural === typeFilter);
+    return rankSearchResults(pool, query, 24);
+  }, [query, typeFilter, items]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -126,6 +118,14 @@ export const SearchModal: React.FC<{
             )
           )}
         </div>
+
+        {/* Empty-query ranking is download order from the upstream snapshot — say so */}
+        {!query.trim() && results.length > 0 && (
+          <p className="px-4 py-2 text-[10.5px] font-mono text-[var(--color-text-tertiary)] border-b border-[var(--color-border)]/60 bg-[var(--color-surface-0)]">
+            No query — showing the first {results.length} by upstream downloads (Snapshot ·{' '}
+            {UPSTREAM.snapshotDate}). Type to search name, category, description or path.
+          </p>
+        )}
 
         {/* Results */}
         <div ref={listRef} className="max-h-88 overflow-y-auto divide-y divide-[var(--color-border)]/40">

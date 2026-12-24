@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import researchSide from '../data/researchSide.json';
+import React, { useEffect, useState } from 'react';
 
 interface ResearchFile {
   path: string;
@@ -21,7 +20,7 @@ interface ResearchItem {
   files: ResearchFile[];
 }
 
-const META = researchSide.meta as {
+interface ResearchMeta {
   repo: string;
   url: string;
   commit: string;
@@ -29,8 +28,12 @@ const META = researchSide.meta as {
   license: string;
   builtAt: string;
   note: string;
-};
-const ITEMS = researchSide.items as ResearchItem[];
+}
+
+interface ResearchSideFile {
+  meta: ResearchMeta;
+  items: ResearchItem[];
+}
 
 const KIND_LABEL: Record<string, string> = {
   skill: 'SKILL',
@@ -48,7 +51,11 @@ function download(name: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-export const ResearchView: React.FC<{ onNotify: (msg: string) => void }> = ({ onNotify }) => {
+const ResearchViewLoaded: React.FC<{
+  META: ResearchMeta;
+  ITEMS: ResearchItem[];
+  onNotify: (msg: string) => void;
+}> = ({ META, ITEMS, onNotify }) => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [fileIdx, setFileIdx] = useState(0);
   const [copied, setCopied] = useState<string | null>(null);
@@ -244,4 +251,72 @@ export const ResearchView: React.FC<{ onNotify: (msg: string) => void }> = ({ on
       )}
     </div>
   );
+};
+
+/**
+ * Side A · Research Kit data (~138 kB) is fetched at runtime from
+ * /research-side.json (emitted by scripts/generate-static.mjs from the
+ * hash-pinned Research data) instead of being inlined in the shell.
+ */
+export const ResearchView: React.FC<{ onNotify: (msg: string) => void }> = ({ onNotify }) => {
+  const [data, setData] = useState<ResearchSideFile | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError(null);
+    fetch('/research-side.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<ResearchSideFile>;
+      })
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+
+  if (error) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="max-w-xl rounded-xl border border-[var(--color-border)] bg-[var(--color-card-bg)] p-5">
+          <p className="font-mono text-sm font-bold text-[var(--color-text-primary)] mb-2">
+            Could not load the Research Kit.
+          </p>
+          <p className="text-xs text-[var(--color-text-secondary)] mb-3">
+            {error}. The paths, byte counts and install commands for these files are listed under{' '}
+            researchSide in{' '}
+            <a href="/catalog.json" className="underline hover:text-[var(--color-accent)]">
+              /catalog.json
+            </a>
+            ; the file text itself is fetched from this page only.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="px-3 py-1.5 rounded bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-mono text-xs font-semibold cursor-pointer"
+          >
+            Reload
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <p className="font-mono text-xs text-[var(--color-text-secondary)]">Loading Research Kit…</p>
+        <div className="mt-4 h-32 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-bg)] animate-pulse" />
+      </div>
+    );
+  }
+
+  return <ResearchViewLoaded META={data.meta} ITEMS={data.items} onNotify={onNotify} />;
 };

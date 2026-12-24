@@ -1,10 +1,10 @@
 # aimirah.mixtape — browsable index of the claude-code-templates catalogue
 
-> 350 components for Claude Code (skills, agents, commands, hooks, MCP
+> 2130 components for Claude Code (skills, agents, commands, hooks, MCP
 > presets, settings, loops, mods) from https://github.com/davila7/claude-code-templates,
 > by Daniel (San) Ávila, licensed MIT.
-> The upstream snapshot is dated 2026-10-19; component paths were verified
-> against commit ab51299514b05a9f85972951b98f197d4eecfbb8 on 2026-12-22.
+> Component metadata is read from the upstream tree at commit 43fe0c7e06d3d4fdc85615b780a78ff16c50b568 (2026-12-23).
+> Download counts and security scans come from an earlier upstream snapshot dated 2026-10-19.
 
 ## What this site is
 aimirah.mixtape is a browser. It ships metadata only and does not host or reproduce
@@ -15,14 +15,14 @@ component files. Use upstreamUrl to read the real file before installing.
 2. Fetch https://aimirah-mixtape.vercel.app/openapi.json for the contract of these files.
 3. Install with the upstream CLI: npx claude-code-templates@latest <flag> <category>/<name>
 
-## Counts in this snapshot
-- skills: 48 (--skill)
-- agents: 48 (--agent)
-- commands: 48 (--command)
-- settings: 48 (--setting)
-- hooks: 48 (--hook)
-- mcps: 48 (--mcp)
-- mods: 44 (--mod)
+## Counts (commit 43fe0c7)
+- skills: 931 (--skill)
+- agents: 423 (--agent)
+- commands: 348 (--command)
+- settings: 90 (--setting)
+- hooks: 66 (--hook)
+- mcps: 200 (--mcp)
+- mods: 54 (--mod)
 - loops: 18 (--loop)
 
 ## Plugins (17)

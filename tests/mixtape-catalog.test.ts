@@ -4,20 +4,43 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import {
-  ALL_CATALOG_ITEMS,
-  CATALOG_BY_TYPE,
   CATALOG_TOTAL,
   CLI_PACKAGE,
   PLUGIN_MARKETPLACES,
   SITE_URL,
   UPSTREAM,
-  UPSTREAM_MANIFEST,
   buildSingleInstallCmd,
+  groupByType,
+  toCatalogItem,
 } from '../aimirah-mixtape/src/data/catalog';
+import type { CatalogIndexFile } from '../aimirah-mixtape/src/data/catalog';
+import { getPagerRange } from '../aimirah-mixtape/src/lib/pager';
+import { rankSearchResults } from '../aimirah-mixtape/src/lib/search';
 
 const root = resolve(__dirname, '../aimirah-mixtape');
 const publicDir = join(root, 'public');
 const srcDir = join(root, 'src');
+
+const UPSTREAM_MANIFEST = JSON.parse(
+  readFileSync(join(root, 'src/data/upstream-manifest.json'), 'utf8')
+) as {
+  upstream: string;
+  commit: string;
+  verifiedAt: string;
+  snapshotDate: string;
+  components: Record<string, Record<string, string>>;
+  plugins: Record<
+    string,
+    { repo: string; commit: string; license: string; author: string; stars: number; description: string }
+  >;
+};
+
+// Runtime rows come from the payload the page actually fetches.
+const INDEX_FILE = JSON.parse(
+  readFileSync(join(publicDir, 'catalog-index.json'), 'utf8')
+) as CatalogIndexFile;
+const ALL_CATALOG_ITEMS = INDEX_FILE.rows.map(toCatalogItem);
+const CATALOG_BY_TYPE = groupByType(ALL_CATALOG_ITEMS);
 
 const FLAG_BY_TYPE: Record<string, string> = {
   skills: '--skill',
@@ -100,6 +123,79 @@ function PLUGIN_MANIFEST_OK(name: string): boolean {
   return Boolean(m && m.repo && m.commit && m.description);
 }
 
+describe('the catalogue covers the full upstream tree at the pinned commit', () => {
+  const data = JSON.parse(readFileSync(join(root, 'src/data/catalog-data.json'), 'utf8')) as {
+    generatedFrom: { upstream: string; commit: string; generatedAt: string };
+    counts: Record<string, number>;
+    byType: Record<string, Array<Record<string, unknown>>>;
+  };
+
+  it('is generated from the same pinned upstream commit as the manifest', () => {
+    expect(data.generatedFrom.upstream).toBe('davila7/claude-code-templates');
+    expect(data.generatedFrom.commit).toBe(UPSTREAM_MANIFEST.commit);
+    expect(data.generatedFrom.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(data.generatedFrom.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(existsSync(join(root, 'scripts/build-catalog.mjs'))).toBe(true);
+  });
+
+  it('has no 48-per-type cap: every type carries the full upstream component count', () => {
+    expect(data.counts.skills).toBeGreaterThan(900);
+    expect(data.counts.agents).toBeGreaterThan(400);
+    expect(data.counts.commands).toBeGreaterThan(300);
+    expect(data.counts.mcps).toBeGreaterThan(190);
+    expect(data.counts.settings).toBeGreaterThan(80);
+    expect(data.counts.hooks).toBeGreaterThan(60);
+    expect(data.counts.mods).toBeGreaterThan(50);
+    expect(data.counts.loops).toBe(18);
+    const total = Object.values(data.counts).reduce((n, v) => n + v, 0);
+    expect(total).toBeGreaterThan(2000);
+    expect(CATALOG_TOTAL).toBe(total);
+    for (const [type, rows] of Object.entries(data.byType)) {
+      expect(rows.length, type).toBe(data.counts[type]);
+      const paths = rows.map((r) => String(r.path));
+      expect(new Set(paths).size, `${type} duplicate paths`).toBe(paths.length);
+    }
+  });
+
+  it('descriptions, authors and versions are either upstream values or empty — never invented', () => {
+    let missing = 0;
+    for (const item of ALL_CATALOG_ITEMS) {
+      expect(typeof item.description).toBe('string');
+      expect(item.description.includes('from the claude-code-templates catalogue.')).toBe(false);
+      if (!item.description) missing += 1;
+    }
+    // upstream leaves a handful of components without a description field
+    expect(missing).toBeLessThan(12);
+    const source = readFileSync(join(root, 'src/data/catalog.ts'), 'utf8');
+    expect(source).not.toContain('from the claude-code-templates catalogue.');
+    const generated = readFileSync(join(root, 'src/data/catalog-data.json'), 'utf8');
+    expect(generated).not.toContain('from the claude-code-templates catalogue.');
+    expect(generated.includes('"aimirah"')).toBe(false);
+  });
+
+  it('every manifest entry points at a real upstream relative path for its type', () => {
+    const expectation: Record<string, RegExp> = {
+      skills: /\/SKILL\.md$/,
+      agents: /\.md$/,
+      commands: /\.md$/,
+      loops: /\.md$/,
+      hooks: /\.json$/,
+      mcps: /\.json$/,
+      settings: /\.json$/,
+      mods: /^[^/]+\/[^/]+$/,
+    };
+    for (const item of ALL_CATALOG_ITEMS) {
+      const rel = UPSTREAM_MANIFEST.components[item.typePlural]?.[item.path];
+      expect(rel, `${item.typePlural}/${item.path}`).toBeTruthy();
+      expect(rel, `${item.typePlural}/${item.path}`).toMatch(expectation[item.typePlural]);
+      if (item.typePlural !== 'mods') {
+        expect(rel.startsWith(`${item.path}/`) || rel === item.path || item.typePlural === 'skills', `${item.typePlural}/${item.path} → ${rel}`).toBe(true);
+      }
+      expect(item.upstreamUrl.includes(UPSTREAM_MANIFEST.commit)).toBe(true);
+    }
+  });
+});
+
 describe('canonical URLs and machine-readable files use the live deployment address', () => {
   it('index.html canonical and og:url point at the Vercel deployment', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
@@ -136,6 +232,126 @@ describe('canonical URLs and machine-readable files use the live deployment addr
   });
 });
 
+
+describe('Phase 2: the shell fetches the catalogue at runtime inside the bundle budget', () => {
+  it('no file under src/ imports the heavy generated datasets statically', () => {
+    const forbidden = ['catalog-data.json', 'upstream-manifest.json', 'researchSide.json'];
+    for (const file of walk(srcDir)) {
+      const text = readFileSync(file, 'utf8');
+      for (const token of forbidden) {
+        expect(text.includes(token), `${file} imports ${token}`).toBe(false);
+      }
+    }
+  });
+
+  it('public/catalog-index.json carries all 2,130 slim rows without content or upstreamUrl', () => {
+    expect(INDEX_FILE.rows.length).toBe(CATALOG_TOTAL);
+    expect(INDEX_FILE.rows.length).toBe(2130);
+    for (const row of INDEX_FILE.rows) {
+      expect(typeof row.name).toBe('string');
+      expect(typeof row.path).toBe('string');
+      expect(typeof row.description).toBe('string');
+      expect(FLAG_BY_TYPE[row.typePlural]).toBeTruthy();
+      const asAny = row as unknown as Record<string, unknown>;
+      expect(asAny.content).toBeUndefined();
+      expect(asAny.upstreamUrl).toBeUndefined();
+    }
+  });
+
+  it('public/research-side.json exposes the 9 hashed Research Kit items', () => {
+    const side = JSON.parse(readFileSync(join(publicDir, 'research-side.json'), 'utf8')) as {
+      meta: { repo: string; commit: string };
+      items: Array<{ files: Array<{ path: string; bytes: number; url: string }> }>;
+    };
+    expect(side.items.length).toBe(9);
+    expect(side.items.reduce((n, i) => n + i.files.length, 0)).toBe(19);
+    expect(side.meta.repo).toBe('scunning1975/MixtapeTools');
+    expect(side.meta.commit).toBe('9163a2e791db841870571598a70aaf6accd816f1');
+  });
+
+  it('built shell and runtime catalogue stay within the Phase 2 budget', () => {
+    const idx = statSync(join(publicDir, 'catalog-index.json')).size;
+    expect(idx).toBeLessThanOrEqual(1.5 * 1024 * 1024);
+    const distIndex = join(root, 'dist/index.html');
+    if (existsSync(distIndex)) {
+      expect(statSync(distIndex).size).toBeLessThanOrEqual(550 * 1024);
+    }
+  });
+
+  it('App shows loading and error states and ResearchView loads its own payload', () => {
+    const app = readFileSync(join(srcDir, 'App.tsx'), 'utf8');
+    expect(app).toContain('Loading');
+    expect(app).toContain('Could not load the catalogue.');
+    expect(app).toContain('reloadCatalog');
+    const research = readFileSync(join(srcDir, 'components/ResearchView.tsx'), 'utf8');
+    expect(research).not.toContain("from '../data/researchSide.json'");
+    expect(research).toContain("fetch('/research-side.json')");
+    expect(research).toContain('Loading Research Kit');
+    expect(research).toContain('Could not load the Research Kit.');
+  });
+});
+
+describe('Phase 2 UI: snapshot honesty, windowed pager, ranked search', () => {
+  it('removes the snapshot-only min-downloads filter and defaults to name sort', () => {
+    const grid = readFileSync(join(srcDir, 'components/ComponentGrid.tsx'), 'utf8');
+    expect(grid.includes('minDownloads')).toBe(false);
+    expect(grid).toContain("useState<'downloads' | 'name'>('name')");
+    expect(grid).toContain('Top downloads (snapshot)');
+    expect(grid).toContain('Name (A–Z)');
+  });
+
+  it('labels snapshot-only numbers visibly in every affected view', () => {
+    for (const file of [
+      'components/HomeStats.tsx',
+      'components/SkillSpectorBadge.tsx',
+      'components/ComponentDetailView.tsx',
+      'components/SecondaryViews.tsx',
+      'components/ComponentGrid.tsx',
+    ]) {
+      expect(readFileSync(join(srcDir, file), 'utf8'), file).toContain('Snapshot ·');
+    }
+    const badge = readFileSync(join(srcDir, 'components/SkillSpectorBadge.tsx'), 'utf8');
+    expect(badge).toContain('if (!result) return null;');
+  });
+
+  it('windowed pager keeps at most five page buttons around the current page', () => {
+    expect(getPagerRange(1, 89)).toEqual([1, 2, 3, 4, 5]);
+    expect(getPagerRange(45, 89)).toEqual([43, 44, 45, 46, 47]);
+    expect(getPagerRange(89, 89)).toEqual([85, 86, 87, 88, 89]);
+    expect(getPagerRange(3, 4)).toEqual([1, 2, 3, 4]);
+    const grid = readFileSync(join(srcDir, 'components/ComponentGrid.tsx'), 'utf8');
+    expect(grid).toContain('const PAGE_SIZE = 24;');
+    expect(grid).toContain('Page {page} of {totalPages}');
+    expect(grid.includes('Array.from({ length: totalPages }')).toBe(false);
+    expect(grid).toContain('Filter by category');
+    expect(grid.includes('categories.slice(0, 12)')).toBe(false);
+  });
+
+  it('ranks name-prefix matches above description-only matches and caps at 24', () => {
+    const mk = (name: string, description: string, path: string, downloads = 0) => ({
+      name,
+      path,
+      category: 'general',
+      type: 'skill',
+      typePlural: 'skills' as const,
+      description,
+      downloads,
+      upstreamUrl: 'https://github.com/x/y',
+    });
+    const rows = [
+      mk('zeta', 'mentions linter deep in the description', 'zeta/SKILL.md', 9999),
+      mk('linter-pro', 'name prefix match', 'linter-pro/SKILL.md', 1),
+      mk('my-linter', 'name include match', 'my-linter/SKILL.md', 500),
+    ];
+    const ranked = rankSearchResults(rows, 'lint');
+    expect(ranked.map((r) => r.name)).toEqual(['linter-pro', 'my-linter', 'zeta']);
+    const many = Array.from({ length: 40 }, (_, i) =>
+      mk(`agent-${i}`, 'test agent', `a/agent-${i}.md`)
+    );
+    expect(rankSearchResults(many, 'agent').length).toBe(24);
+    expect(rankSearchResults(rows, 'LINT').length).toBe(3);
+  });
+});
 
 describe('Research side ships real MixtapeTools files, not descriptions of them', () => {
   const research = JSON.parse(readFileSync(join(root, 'src/data/researchSide.json'), 'utf8')) as {

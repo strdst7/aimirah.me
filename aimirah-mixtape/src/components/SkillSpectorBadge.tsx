@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { SkillSpectorResult } from '../types/catalog';
+import { UPSTREAM } from '../data/catalog';
 
 const DOTS = [
   { key: 'LOW', color: '#22c55e' },
@@ -86,7 +87,8 @@ export const SkillSpectorBadge: React.FC<{
         ref={triggerRef}
         role="button"
         tabIndex={0}
-        aria-label={`NVIDIA SkillSpector Scanner: ${severity} risk, score ${result.score} of 100`}
+        aria-label={`NVIDIA SkillSpector Scanner (Snapshot · ${UPSTREAM.snapshotDate}): ${severity} risk, score ${result.score} of 100`}
+        title={`Snapshot · ${UPSTREAM.snapshotDate}`}
         onMouseEnter={handleOpen}
         onMouseLeave={handleClose}
         onFocus={handleOpen}
@@ -204,7 +206,7 @@ export const SkillSpectorBadge: React.FC<{
             )}
 
             <div className="px-4 py-2 border-t border-[var(--color-border)] text-[10px] text-[var(--color-text-tertiary)] leading-relaxed">
-              Static analysis (no LLM) by NVIDIA SkillSpector, recorded in the upstream claude-code-templates snapshot
+              Snapshot · {UPSTREAM.snapshotDate} — static analysis (no LLM) by NVIDIA SkillSpector, recorded in the upstream claude-code-templates snapshot
               {result.version ? ` · v${result.version}` : ''}
               {result.scannedAt ? ` · ${result.scannedAt.slice(0, 10)}` : ''}. Bands: 0–20 low, 21–50 medium, 51+ high.
             </div>
