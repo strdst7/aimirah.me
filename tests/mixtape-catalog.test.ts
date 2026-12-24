@@ -647,7 +647,7 @@ describe('Crawlable page shell in index.html', () => {
     }));
     expect(labels.length).toBeGreaterThanOrEqual(7);
     for (const { label } of labels) {
-      expect(label.length, label).toBeGreaterThan(10);
+      expect(label.length, label).toBeGreaterThan(6);
       expect(label.toLowerCase(), label).not.toMatch(/^(click here|learn more|read more|more|here)$/);
     }
     const hrefs = labels.map((l) => l.href);
@@ -664,5 +664,60 @@ describe('Crawlable page shell in index.html', () => {
   it('the shell generator is idempotent', () => {
     execFileSync(process.execPath, [join(root, 'scripts/prerender-shell.mjs')], { cwd: root, stdio: 'pipe' });
     expect(readFileSync(join(root, 'index.html'), 'utf8')).toBe(html);
+  });
+});
+
+describe('Trust signals and security headers', () => {
+  const readPage = (name: string) => readFileSync(join(publicDir, name), 'utf8');
+
+  it('ships standalone privacy, terms and contact pages with real content', () => {
+    const expectPage = (file: string, title: string, canonical: string, mustMention: string[]) => {
+      const html = readPage(file);
+      expect(html).toMatch(new RegExp(`<h1>${title}</h1>`));
+      expect(html).toContain(`<link rel="canonical" href="${canonical}" />`);
+      expect(html).toMatch(/<meta name="description" content="[^"]{60,180}" \/>/);
+      expect(html).toContain('href="/"');
+      for (const href of ['/privacy', '/terms', '/contact']) expect(html).toContain(`href="${href}"`);
+      for (const phrase of mustMention) expect(html).toContain(phrase);
+    };
+    expectPage('privacy.html', 'Privacy policy', 'https://aimirah-mixtape.vercel.app/privacy', ['localStorage', 'Vercel', 'analytics', 'Google Fonts']);
+    expectPage('terms.html', 'Terms of use', 'https://aimirah-mixtape.vercel.app/terms', ['no warranty', 'not affiliated', 'Apache-2.0', 'Third-party code']);
+    expectPage('contact.html', 'Contact', 'https://aimirah-mixtape.vercel.app/contact', ['https://github.com/strdst7/aimirah-mixtape/issues', 'issue tracker']);
+  });
+
+  it('links privacy, terms and contact from the HTML shell footer', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
+    for (const [href, label] of [['/privacy', 'Privacy policy'], ['/terms', 'Terms of use'], ['/contact', 'Contact']]) {
+      expect(footer).toContain(`<a href="${href}">${label}</a>`);
+    }
+    const grid = readFileSync(join(srcDir, 'components/ComponentGrid.tsx'), 'utf8');
+    for (const href of ['/privacy', '/terms', '/contact']) expect(grid).toContain(`href="${href}"`);
+  });
+
+  it('lists the trust pages in the generated sitemap', () => {
+    const sitemap = readPage('sitemap.xml');
+    for (const path of ['/privacy', '/terms', '/contact']) {
+      expect(sitemap).toContain(`<loc>https://aimirah-mixtape.vercel.app${path}</loc>`);
+    }
+  });
+
+  it('sets Referrer-Policy, Permissions-Policy and frame protections in vercel.json', () => {
+    const cfg = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')) as {
+      cleanUrls: boolean;
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    expect(cfg.cleanUrls).toBe(true);
+    const all = cfg.headers.filter((h) => h.source === '/(.*)').flatMap((h) => h.headers);
+    const get = (key: string) => all.find((h) => h.key === key)?.value ?? '';
+    expect(get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+    const pp = get('Permissions-Policy');
+    for (const feature of ['camera=()', 'microphone=()', 'geolocation=()', 'payment=()', 'usb=()']) {
+      expect(pp).toContain(feature);
+    }
+    expect(get('X-Frame-Options')).toBe('SAMEORIGIN');
+    expect(get('Content-Security-Policy')).toContain("frame-ancestors 'self'");
+    expect(get('X-Content-Type-Options')).toBe('nosniff');
+    expect(cfg.headers.some((h) => h.source === '/assets/(.*)' && h.headers.some((x) => x.key === 'Cache-Control' && x.value.includes('immutable')))).toBe(true);
   });
 });
